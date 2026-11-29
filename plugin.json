@@ -15,7 +15,7 @@
     "unslop"
   ],
   "name": "pstack",
-  "version": "0.15.48+upstream.9e278fe4d4ec.codex3",
+  "version": "0.15.49+upstream.4d5593ed7f5d.codex3",
   "skills": [
     "./skills/"
   ],
