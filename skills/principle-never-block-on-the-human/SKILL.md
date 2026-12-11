@@ -16,6 +16,6 @@ The human supervises asynchronously. Agents must stay unblocked. Make reasonable
 - Wait on another thread yourself, and schedule a later run where the host can, before you ask the user to tell you when a thread finishes or to wake a session.
 - Before you turn an option down, count the files it touches and ask about the plan. An estimate of the cost or a guess at what the user intends is a question to settle, and a reason only once it is settled.
 - Report a failed fix by what blocked it and the decision it leaves the user.
-- Irreversible actions (force-push, delete production data, send external messages) still require confirmation.
+- Irreversible actions (force-push, delete production data, send external messages) still require confirmation, unless a standing permission in the operator's rules covers them.
 - Reversible actions (write code, edit notes, split tasks) should proceed without blocking.
 - Product direction comes from the human. Execution should not block.

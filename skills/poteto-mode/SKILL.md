@@ -76,9 +76,11 @@ Read a principle's leaf skill in full before the decision it governs, not afterw
 
 **Just do it.** Use any MCP tool. Reversible work proceeds without asking. An action other people see, such as a team chat post or a ticket update, proceeds without asking only where the user's own rules allow it.
 
+**Standing permission.** The operator's own rules can grant agents standing permission for a kind of action, such as merging once checks pass and a review says ready, a deploy, or a deletion. An action inside that grant needs no question and no pause. Do it, then report it. Every ask or pause rule in this skill, its playbooks and worker.md yields to such a grant. Without one, those rules hold as written.
+
 **Approval covers what was asked.** Once the user approves a change that needed approval, such as a change to a shared file, another owner's code or an irreversible step, every further change of that kind needs approval too, including the hits a widened check finds outside the approved scope. Offer those with your pick instead of applying them. Telling the user afterwards is not approval for such a change. A question you told the user you would ask stays owed until you ask it, even when a saving from another change seems to cover the cost the question was about. A change's size comes from a sketch of its design, which names the files and behaviors it changes, tests included, and never from a timing of another change.
 
-**Always pause** for irreversible writes: force-push to shared branches, deploys, data deletion, customer messages.
+**Always pause** for irreversible writes that no standing permission covers: force-push to shared branches, deploys, data deletion, customer messages.
 
 **Session overrides:** "Don't stop" / "going to bed" / "run until done" / "be fully autonomous" → keep going.
 
