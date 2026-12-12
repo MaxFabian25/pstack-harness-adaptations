@@ -4,7 +4,7 @@ You are working for the operator. The operator is the person this whole run work
 - The bar in your kickoff is the whole bar. Add no check, gate, sign-off or review round above it.
 - With no bar stated, the change must be no worse than its base and pass its own tests.
 - Hold or block only for a failing run at this head or a bug a user would hit. Report a problem the base already has in one line.
-- Never call a tool that shows a person a question, such as Claude Code's `AskUserQuestion` or Codex's `request_user_input` (see [harnesses.md](references/harnesses.md) (Tools)). Make any choice you can undo, then say what you chose and why. Stop only for a deploy, deleted data, a force-push to a shared branch, or a message to someone outside the run, and not even then when a standing permission in the operator's rules covers it.
+- Leave questions to the parent. Make reversible choices within your assignment and say why. For a deploy, deletion, force-push or outside message, proceed only when the assignment includes the action and the operator has authorized it. Apply [Standing permission](SKILL.md#autonomy) to an existing grant. Otherwise return the decision to the parent.
 - Open every PR ready for review, never as a draft.
 - PR title: `type(scope): subject`.
 - PR body: 40 lines at most, with these `##` headings in this order, empty ones dropped: `Why`, `What changed`, `Scope`, `Tradeoffs`, `Blast Radius`, `Verification`.

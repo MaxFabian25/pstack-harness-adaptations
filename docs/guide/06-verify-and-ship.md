@@ -141,13 +141,13 @@ An open PR starts collecting blockers immediately. Checks fail, reviewers commen
 /poteto-mode babysit this pr. get it green.
 ```
 
-Babysit watches the PR, with a bundled watcher on GitHub or the Origin CLI when it's available, and takes blockers in order: conflicts, then review threads, then CI. It never rebases or force-pushes. A conflict or a stale base comes back to you with the branch that needs the rebase, unless your own rules let agents force-push that branch, in which case Babysit rebases it and tells you. The comment triage is skeptical, because humans and bots file real catches and noise in the same list. A real finding gets a fix, and noise gets dismissed with the disproof posted on the thread. When all you want is status, ask smaller and Babysit answers without starting the loop:
+Babysit handles conflicts first, then review threads, then CI. In `drive` mode, it can rebase a stale branch when your standing permission covers force-pushing that branch. Otherwise it tells you which branch needs a rebase. It checks each review comment against the code, fixes real problems and explains why it dismissed the others. To check status without starting the loop, ask:
 
 ```text
 /poteto-mode check on pr 123. anything outstanding?
 ```
 
-Babysit stops at merge-ready. It never merges, even with everything green, because merging is a different decision. The exception is a standing merge permission in your own rules, such as "merge once required checks pass and one independent review says ready". Then babysit merges when those conditions hold and tells you afterwards.
+In `drive` mode, Babysit stops at merge-ready unless you authorized the merge. For example, if you allow merging after required checks and one independent review, it checks both against the current head, merges and tells you the result. A status check never merges.
 
 ## Land the stack with Shipping
 
