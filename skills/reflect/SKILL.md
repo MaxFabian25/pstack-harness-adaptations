@@ -12,6 +12,6 @@ Read the whole transcript, found per [harnesses.md](../poteto-mode/references/ha
 
 Keep a finding only if it will still hold in six months, would change what a future agent does, and routes to a skill the session used. Read that skill first and drop what it already says clearly. Drop one-offs and details that drift, such as SHAs, versions and counts. A skill that should have fired gets its description tuned. What a lint, script or check could enforce goes to the backlog, not into prose.
 
-Present Accepted (problem, proposal, skill), Rejected (reason) and Backlog, and wait for approval before editing any skill.
+Present Accepted (problem, proposal, skill), Rejected (reason) and Backlog. If the operator requested edits and [standing permission](../poteto-mode/SKILL.md#autonomy) covers the target, proceed. Otherwise wait for approval.
 
-Never edit an installed plugin copy, under `plugins/cache/` or `plugins/marketplaces/`. Before approval, show its destination, a project or user skill folder per [harnesses.md](../poteto-mode/references/harnesses.md) (Skills): `.claude/skills/<skill>/` or `~/.claude/skills/<skill>/` in Claude Code, `.agents/skills/<skill>/` or `~/.agents/skills/<skill>/` in Codex. After approval, copy the skill folder there and edit the copy. Never open a PR or push.
+Never edit an installed plugin copy, under `plugins/cache/` or `plugins/marketplaces/`. Before editing, show its destination, a project or user skill folder per [harnesses.md](../poteto-mode/references/harnesses.md) (Skills): `.claude/skills/<skill>/` or `~/.claude/skills/<skill>/` in Claude Code, `.agents/skills/<skill>/` or `~/.agents/skills/<skill>/` in Codex. Once authorized, copy the skill folder there and edit the copy. Never open a PR or push.

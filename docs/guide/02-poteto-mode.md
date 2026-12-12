@@ -128,7 +128,7 @@ Worktrees accumulate. When disk gets tight, ask:
 /poteto-mode what's eating my disk? prune the worktrees that are safe to prune.
 ```
 
-The [Worktree cleanup playbook](../../skills/poteto-mode/playbooks/worktree-cleanup.md) classifies every worktree by merge state, uncommitted work, and which chats still touch it. It deletes only what that evidence clears and pauses for your call on anything holding uncommitted work.
+The [Worktree cleanup playbook](../../skills/poteto-mode/playbooks/worktree-cleanup.md) checks merge state, uncommitted work and which chats still use each tree. It keeps active trees. For unsaved work it asks you first, unless your standing permission covers the deletion. In that case it verifies a private recovery copy before removal and tells you where to find it.
 
 ## Leave it running
 

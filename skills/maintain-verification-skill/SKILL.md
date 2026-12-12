@@ -34,6 +34,6 @@ Only edit the verification skill's own directory (its SKILL.md, features/, and a
 
 5. **Triage.** Wrong or missing user-POV description → doc drift, fix it. Working behavior the harness can't drive → harness gap, fix it; a harness fix follows the same helpers rule as generation (scripts executable, invocation documented in the skill body). App behavior that's actually broken → product gap; record it for the user, keep it out of this PR.
 
-6. **Ship or stop.** For changed: re-read every changed file first, then ship one PR of proven corrections (when the target came from an existing open PR, ask before updating that PR versus opening a new one). For clean or blocked: no PR. For every outcome — changed, clean, and blocked — report feature coverage, every `verified-unreachable` prerequisite, and every recorded product gap in the final reply rather than leaving them only in scratch notes.
+6. **Ship or stop.** For changed: re-read every changed file first, then ship one PR of proven corrections (update your assigned PR if [standing permission](../poteto-mode/SKILL.md#autonomy) covers it; ask when the choice between PRs is unsettled). For clean or blocked: no PR. For every outcome — changed, clean, and blocked — report feature coverage, every `verified-unreachable` prerequisite, and every recorded product gap in the final reply rather than leaving them only in scratch notes.
 
 Keep concise run notes (features covered, unreachable prerequisites, confirmed drift, outcome) in a scratch location; don't commit them.

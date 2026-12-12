@@ -91,7 +91,7 @@ fable escalation: claude:fable@high
 pstack skills spawn `poteto-agent` and `comment-sicko`. Their Codex files ship in `agents/codex/`, two levels above this skill. Repeat this step after each pstack update.
 
 - **Managed `~/.codex/agents/`.** Leave the folder untouched. Compare each installed file with the plugin's copy. Report differences and deliver fixes through the managing tool, such as a dotfiles installer. Its install keeps the agents current. As with `models.md` in step 5, manual edits cause drift and can block the next install.
-- **Unmanaged `~/.codex/agents/`.** Create the folder if needed. Compare each `.toml` file with any same-named file there. If they differ and pstack did not write the installed file, ask before replacing it. Copy the `.toml` files there, respecting that choice.
+- **Unmanaged `~/.codex/agents/`.** Create the folder if needed. Compare each `.toml` file with any same-named file there. If they differ and pstack did not write the installed file, keep a private backup and replace it if the requested setup and [standing permission](../poteto-mode/SKILL.md#autonomy) cover that file. Otherwise ask before replacing a different, user-written file. Copy the authorized `.toml` files there.
 - **Claude Code.** Skip the agent install. The plugin registers `pstack:poteto-agent` and `pstack:comment-sicko`.
 
 ### 7. Confirm
