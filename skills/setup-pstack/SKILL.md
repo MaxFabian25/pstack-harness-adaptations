@@ -88,7 +88,11 @@ fable escalation: claude:fable@high
 
 ### 6. Install the Codex custom agents
 
-pstack's skills spawn two Codex custom agents: `poteto-agent` and `comment-sicko`. Their definitions ship in this plugin's `agents/codex/` folder, two levels above this skill's directory. If a tool manages `~/.codex/agents/`, such as a dotfiles repository whose pull installs these files from the plugin and checks them for drift, write nothing there. Compare each installed file with the shipped one, report any difference, and deliver a fix through that tool, because a hand copy over a managed file shows up as drift in that tool and can block its next install, the same as a direct write to a managed `models.md` in step 5. That tool's install also keeps the agents in step with each pstack update. Otherwise copy each `.toml` file to `~/.codex/agents/`, creating the folder if needed. Before overwriting an existing file with the same name, compare it. If it differs from the shipped file and pstack did not write it, keep a private backup and replace it only when the requested setup and [standing permission](../poteto-mode/SKILL.md#autonomy) cover that file. Otherwise ask first. Re-run this step after a pstack update so the agents track the plugin. Claude Code needs no install step, because the plugin registers its agents as `pstack:poteto-agent` and `pstack:comment-sicko`.
+pstack skills spawn `poteto-agent` and `comment-sicko`. Their Codex files ship in `agents/codex/`, two levels above this skill. Repeat this step after each pstack update.
+
+- **Managed `~/.codex/agents/`.** Leave the folder untouched. Compare each installed file with the plugin's copy. Report differences and deliver fixes through the managing tool, such as a dotfiles installer. Its install keeps the agents current. As with `models.md` in step 5, manual edits cause drift and can block the next install.
+- **Unmanaged `~/.codex/agents/`.** Create the folder if needed. Compare each `.toml` file with any same-named file there. If they differ and pstack did not write the installed file, keep a private backup and replace it if the requested setup and [standing permission](../poteto-mode/SKILL.md#autonomy) cover that file. Otherwise ask before replacing a different, user-written file. Copy the authorized `.toml` files there.
+- **Claude Code.** Skip the agent install. The plugin registers `pstack:poteto-agent` and `pstack:comment-sicko`.
 
 ### 7. Confirm
 
