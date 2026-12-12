@@ -1,6 +1,6 @@
 ---
 name: principle-explain-the-number
-description: "Apply before you measure, price a workaround for a limit you hit, or trust, report or act on a measured number, such as a speedup, latency, eval result or a panel's score, and before you repeat a count from a dashboard, push banner or alert API. Also apply before you choose a cap or setting from measurements or put a size, saving or cost in a question for approval, and to search hit counts and classifier buckets: all zeros needs a known-positive query, and a residual bucket needs a sample opened. For a limit you hit, read the tool's config schema or source at the installed version first. Find what limits the number, and rule out that it measured other work."
+description: "Apply before you measure, price a workaround for a limit you hit, or trust, report or act on a measured number, such as a speedup, latency, eval result or a panel's score. Check counts from a dashboard, push banner or alert API before repeating them. Apply before choosing caps or settings from measurements or citing a size, saving or cost for approval. For search hits or classifier buckets, test all zeros with a known-positive query and inspect a sample from any residual bucket. At a limit, first read the installed tool's config schema or source. Find what limits the number, and rule out that it measured other work."
 disable-model-invocation: true
 ---
 
