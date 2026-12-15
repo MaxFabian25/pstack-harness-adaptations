@@ -15,7 +15,7 @@ fetch_one() {
   local url="$1"
   local dest="$2"
   local tmp="${dest}.tmp"
-  if ! curl -fsSL --max-time 30 -A "unslop-guide-fetch/1.0 (+https://github.com/MaxFabian25/pstack-harness-adaptations)" "$url" -o "$tmp"; then
+  if ! curl -fsSL --max-time 30 -A "writing-guide-reader" "$url" -o "$tmp"; then
     rm -f "$tmp"
     echo "Failed to fetch $url" >&2
     return 1
