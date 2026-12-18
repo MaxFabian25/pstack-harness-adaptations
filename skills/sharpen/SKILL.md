@@ -1,8 +1,10 @@
 ---
 name: sharpen
-description: "Make a task deeper, not bigger, then rewrite the prompt. Use for /sharpen."
+description: "Sharpen a prompt or task brief: deepen the work without widening its scope. Also use with Reframe when asked to sharpen and reframe a prompt. Leave images and other media to their own tools."
 disable-model-invocation: true
 ---
+
+Use this for prompts and task briefs. Only execute the task if the user also asks you to do it. If they ask for [Reframe](../reframe/SKILL.md) too, in either order, read both skills once. Use Reframe's checked vocabulary in the deeper task. Share the research, ask any necessary question once, and return **one revised prompt** after the findings.
 
 I want a deeper version of this task, not a bigger one. Before rewriting it, do five things:
 
@@ -10,7 +12,7 @@ I want a deeper version of this task, not a bigger one. Before rewriting it, do 
 2. Name the rawest material they would start from instead of what has already been digested for me. A person who can still be asked counts. Before you cut a step, name everything else that step does.
 3. Name the specific methods and tools they would use.
 4. Say what, other than you or me, would show the result is right. Any agent you spawn counts as you, so name a person, a source, or a run beyond that, and call agents agents when you report them.
-5. Look up what you can read, then ask me in one question for the people and logistics facts the plan rests on.
+5. Look up what you can read, then ask me in one question for any missing people and logistics facts the plan rests on.
 
 Then rewrite my prompt to ask for exactly that. Mark any example or claim you did not check against raw material as "to check".
 

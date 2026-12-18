@@ -73,7 +73,7 @@ The default answer is `/poteto-mode`, which runs most of the others when its ste
 | Know why code is shaped this way, or where a number came from | [`/why`](../why/SKILL.md) |
 | Understand a change or subsystem, explained plainly | [`/teach`](../teach/SKILL.md) |
 | Catch up on their own recent work on a topic | [`/recall`](../recall/SKILL.md) |
-| Catch up on what changed in this chat since their last message, in plain words and small visuals, with every item waiting on them listed and decidable from the reply alone | [`/ketchup`](../ketchup/SKILL.md) |
+| Recover this thread's goal and whether the work still matters, or just what changed since the last reply, with pending decisions | [`/ketchup`](../ketchup/SKILL.md) |
 | Catch up like `/ketchup`, in a short subtitled video of slides, with the waiting calls as text under it | [`/ketchup-video`](../ketchup-video/SKILL.md) |
 | Know what a small diff could break outside itself | [`/blast-radius`](../blast-radius/SKILL.md) |
 | Settle types and module shape before code that crosses a function boundary | [`/architect`](../architect/SKILL.md) |
@@ -109,7 +109,8 @@ Close calls:
 - `/how` explains what the code does. `/why` explains the reasons. `/teach` runs one or both and explains the result plainly.
 - `/arena` gives every worker the same brief and merges the best parts. `/swarm` splits work into slices or a race and returns one report.
 - `/interrogate` reviews the diff. `/blast-radius` looks for breakage outside the diff and proves the one fact that makes the change safe.
-- `/recall` rebuilds context across recent chats. `/ketchup` covers only this chat since the user's last message. Resuming one specific chat or branch is the Session pickup playbook.
+- “Sharpen and reframe this prompt” uses both skills for one rewrite. Either skill also works alone.
+- “Catch me up” restores this thread's goal and checks whether the work still matters. “What changed since I last replied?” or a bare `/ketchup` covers the shorter window. “Recall my work on X” uses `/recall` across chats.
 - `/figure-it-out` designs one rigorous run. The Autonomous run playbook drives one task to a finish condition.
 - `/correct` starts from recurring agent mistakes and encodes fixes. `/no-prose` audits existing docs, rules, and skills top-down and deletes prose that fails blinded ablation.
 
@@ -126,7 +127,7 @@ Playbooks are step lists inside `/poteto-mode`, not skills, so they have no slas
 
 - “Check on PR 123” runs a status check. “Babysit this PR” drives it to merge-ready. Only `drive` mode can merge, when the operator's explicit or standing permission covers it.
 - "land the stack" runs Shipping.
-- "take over this branch" runs Session pickup.
+- “Take over this PR” or “resume this branch” runs Session pickup. “Leave the merge to me” stops at ready. “Merge when ready” follows Shipping.
 - "pause safely" runs Pause safely.
 - "full autopilot on this queue" runs Autopilot-full. "autopilot, don't merge" runs Autopilot-stack.
 - "run the eval playbook" runs Eval.

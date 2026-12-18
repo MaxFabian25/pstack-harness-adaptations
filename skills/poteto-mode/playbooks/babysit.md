@@ -2,6 +2,8 @@
 
 **You own the merge frontier. Declare a mode, clear one PR at a time, stop where the human's call begins.**
 
+In `drive`, carry the operator's [finish line](../SKILL.md#autonomy) across each wake. Apply the [relevance check](session-pickup.md#relevance-check) before updating a stale branch. On a takeover, [recheck the source and credit](session-pickup.md#contributor-credit) before handoff or merge.
+
 - Declare the mode in your first line, before any poll. Modes: `drive` loops to merge-ready, `threads-only` touches only review threads, `check` is one status pass and a report.
 - Use `gh` by default, or `origin pr` when Origin's CLI resolves the repository. Never require Graphite (`gt`). On GitHub, status comes from the mode's watcher at `scripts/watch-pr/watch-pr`. In `check` mode pass `--status-only`. The watcher covers GitHub only. On Origin, use `origin pr view <pr> --checks` and `origin pr checks <pr> --watch`.
 - In T3 Code, the parent waits through `watch_pull_request` under its current tool contract. The watch persists across pushes and wakes. On each wake, read readiness once with `--status-only` or the Origin commands above, then act or continue the existing watch. A wake is not a merge verdict. Delegated children return evidence and never own the watch. Outside T3 Code, wait on the watcher as [harnesses.md](../references/harnesses.md) (Tools) says for the harness.
