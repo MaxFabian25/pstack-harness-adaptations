@@ -12,6 +12,6 @@ If the lesson needs judgment and cannot be encoded, make the instruction more pr
 
 Put the structure where the next session meets it: the design itself, a type, a lint whose error names the fix, a test in CI or a skill's script. A hook reminds. It refuses a call only to stop damage that can't be undone, such as a leaked password or an unapproved message.
 
-Before a check blocks anything, run it on past work that was fine. If it stops any of that work, narrow it without letting a real case through. If you can't, drop it, unless it stops damage that can't be undone.
+Before a check blocks anything, run it on past work that was fine. If it stops any of that work, narrow it or drop it. A check that misses a few real cases is still worth having. A guard against damage that can't be undone is the exception. Narrow it only as far as it still catches every real case, and keep it even if it then stops some good work.
 
 A check left in a scratch or task folder is a note.
