@@ -1,12 +1,15 @@
 ---
 name: ketchup
-description: "Catch the user up on what changed in this chat since their last message, in plain words and small visuals. List every item waiting on them with what they need to decide it from the reply alone. Use for /ketchup, when the user asks \"so what\" or \"what's next\", when they answer a final report with \"what do you recommend (now)\", \"what would you recommend\" or \"any other residuals\", when questions from earlier reports are still unanswered, and before you act on a bare \"proceed\" whose target is unclear, or that leaves a waiting merge or other step only the user can take unnamed. A \"proceed\" that answers one offer you made approves that offer, so act on it."
+description: "Catch me up on this thread, where were we, or what changed since I last replied? Give a read-only recap and all pending decisions. Also use for /ketchup, so what, what’s next, unanswered calls, an ambiguous proceed, or a follow-up on a report asking what you recommend or what remains."
 disable-model-invocation: true
 ---
 
 # Ketchup
 
-Catch the user up on what changed in this chat since the last message they wrote before `/ketchup`, and help them understand each change, not only where it stands. Then lay out every call waiting on them so they can make it from your reply alone. Notifications and subagent results are not their messages. Assume the user remembers their last message and nothing after it.
+Use only this thread for conversation history. Choose the window from the request:
+
+- **“Catch me up” or “where were we?”** Assume the user forgot the goal. Recover the original problem, the latest decisions and what still matters. Check the relevant live sources for changes outside the thread, including a fix or overlapping work by someone else. For old code or PRs apply the [relevance check](../poteto-mode/playbooks/session-pickup.md#relevance-check) read-only. Say what you couldn't verify.
+- **“What changed since I last replied?”**, a bare `/ketchup`, `$pstack:ketchup`, a Ketchup video or a follow-up on a report: start after the user's preceding message, or at the boundary they named. Notifications and agent results don't move that boundary. Include earlier unanswered decisions in either window.
 
 Use [`/bro`](../bro/SKILL.md)'s voice, not its task: plain words, short sentences, no jargon, like one person catching up another. Say what changed for the user, not how you did it. Say "the tests pass", not "CI is green". Leave out hashes, file paths, commands, build numbers, and test counts unless the user needs one to act. Call each PR, branch, or agent by a name the user would know, not by a label you invented. If a fact needs context to make sense, give the context or leave the fact out.
 
@@ -14,7 +17,7 @@ Use [`/bro`](../bro/SKILL.md)'s voice, not its task: plain words, short sentence
 
 A "proceed" that answers one offer you made approves exactly what that offer's sentence said. Do that work and skip this catch-up. Anything you find on the way that the sentence did not name becomes a new action item when it would need approval of its own, such as a change to a shared file, another owner's code or an irreversible step. In the user's own repositories, do other reversible work you find on the way and list it in the report.
 
-Otherwise, keep this turn read-only. Make visuals only from what you already have: do not change code, start an app or a job, or post anything. Collect your own work since that message, reports from subagents, and messages from anyone else in this chat. Check the current state of each PR, CI run, or agent this chat touched. Read the task's decisions file when it has one, and give each item the status the user's answers there set, so an item they agreed to stays agreed. Check each number you will show against the facts it comes from, and say so when you correct one.
+Keep the recap read-only. Use existing visuals. A recap alone never changes code, updates a branch, starts a job, posts, closes work or settles a thread. For “catch me up and finish it”, do the recap first, then handle the separately requested work under the usual permissions. Collect the work, agent reports and messages in the chosen window. Check the current state of each PR, CI run, or agent this chat touched. Read the task's decisions file when it has one, and give each item the status the user's answers there set, so an item they agreed to stays agreed. Check each number you will show against the facts it comes from, and say so when you correct one.
 
 An action item is a call or step only the user can take, such as a product choice, an approval, an irreversible action, or access you lack. Include any still waiting on the user, even one raised before their last message. Work you can still do yourself is not an action item. Never make up a call to fill the reply. A step the user did not ask for and the work does not need is not an action item, unless it is irreversible and waiting on the user: give it one line and no visual.
 
@@ -24,7 +27,7 @@ One call can cover many items, such as each PR in a set awaiting merge. For each
 
 Spend words on the calls, not on the story. Keep what happened under 100 words, not counting pictures, and shorter when less happened. Leave out work that changed nothing for the user. Give each item about 30 words. The reply grows with the number of items: two items need well under 150 words in all, not counting pictures, and thirty need far more. Meet a count by leaving out the story, never by dropping articles, "that" or verbs. Never cut items or shrink them to stay under a word count: no count in place of a list, and no link in place of an item. A link can add depth, but the reply alone must be enough to decide.
 
-Open with one short sentence that names what waits on the user, or says nothing does. The action items give the detail. If nothing happened and nothing waits on the user, say so and stop.
+For the whole thread, open with the original goal, where it stands now and the next move you recommend, even if nothing changed since the last message. For a shorter window, open with what waits on the user, or say nothing does. Only in that shorter window, if nothing happened and nothing waits on the user, say so and stop.
 
 Then show what happened, pictures first. Embed inline the screenshots and videos the work produced, then any diagram that explains a change. Then sum up in one short bullet per thing the user asked for: what came of it, and whether it is done, still running, failed, or not checked. Write each line the way you would say it out loud: "Search was slow from a missing index", not "Search review: done" or "Slow search: missing index". Name any bug found and fixed on the way. Each line must stay true when read alone. Never mark something done that still waits on the user, and leave out anything the action items say. Under the summary, give at most three short lines that change what the user knows or must do. Then name in one line any work left that you can do yourself.
 
