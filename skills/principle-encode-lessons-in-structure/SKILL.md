@@ -10,4 +10,8 @@ If the lesson needs judgment and cannot be encoded, make the instruction more pr
 
 **Corollary:** If the fix is structural, only use the structural fix. The instruction is the symptom.
 
-Put the structure where the next session runs: the repository's checks or CI, a hook, or a skill's script. A check left in a scratch or task folder is a note.
+Put the structure where the next session meets it: the design itself, a type, a lint whose error names the fix, a test in CI or a skill's script. A hook reminds. It refuses a call only when no later check could undo the damage, such as a sent message or a leaked password.
+
+Before a check blocks anything, run it on past work that was fine. If it stops any of that work, narrow it or drop it.
+
+A check left in a scratch or task folder is a note.
