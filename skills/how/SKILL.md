@@ -10,12 +10,8 @@ Explore the codebase to answer "how does X work?" questions.
 
 If the scope is ambiguous, state your interpretation and explore. The user can redirect.
 
-## 1. Explain
+Trace one concrete example yourself, read-only. Start at the entry point, follow the value through the relevant calls and show the result the user sees. For an ownership question, show which layer decides, which one calls it and where a change belongs.
 
-Spawn one subagent that explores and explains in one pass, on the read-only agent row for an agent that explains in [harnesses.md](../poteto-mode/references/harnesses.md) (Subagents). Give it the user's question and this brief:
+If an independent investigation is requested or required, give a separate read-only agent the unresolved part, following [harnesses.md](../poteto-mode/references/harnesses.md) (Subagents). Check its evidence against the code.
 
-> You are writing an architectural explanation for a senior engineer. Explore the codebase and write an explanation that a senior engineer unfamiliar with this area could read and walk away with a solid mental model. They should understand the architecture well enough to start working in it confidently. You have read-only access to the codebase. Do not edit files.
-
-## 2. Present
-
-Present the subagent's output. Light edits for clarity or context from the conversation are fine. Do not substantially rewrite it.
+Answer in your own words at the reader's level. Link the code that settles the question. Distinguish what you observed running from what you inferred by reading. For design rationale, use [why](../why/SKILL.md).

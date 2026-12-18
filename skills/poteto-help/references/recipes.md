@@ -47,7 +47,7 @@ In Codex, type `$name` for each `/name` here. In Claude Code, type `/pstack:teac
 ## Away and back
 
 - `/poteto-mode im going to bed. <goal> in a fresh worktree off <base>. done means <checks>. keep a decision log. don't ask me before committing. /loop until done. if you're truly stuck after a few hours, stop and write up why.` Codex has no `/loop`, so say "keep going until done" instead, per [harnesses.md](../../poteto-mode/references/harnesses.md) (Tools).
-- `/show-me-your-work catch me up on what you did last night.` Read its Attention section first.
+- `/show-me-your-work catch me up on what you did last night.` Start with any open decisions and, for an audited run, the Attention section.
 - `/ketchup` catches you up on this chat since your last message and lists every call that waits on you.
 - `/poteto-mode full autopilot on this queue. each item is independent.`
 - `/poteto-mode autopilot these changes, but don't merge. i'll land them.`
