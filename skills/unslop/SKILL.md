@@ -1,12 +1,14 @@
 ---
 name: unslop
-description: Cut AI tells and unclear wording from any writing, in any language. Use when asked to remove AI slop, AI tells, em dashes, stock phrasing or "not X but Y" lines, when text sounds AI-generated or a reader has to decode it, and for the words in pages, slides, charts and images, also when a design skill covers their visual side.
+description: "Edit prose when asked to make it clearer, more natural or less AI-generated, remove AI tells, em dashes or stock phrasing, or when a writing workflow calls for a clarity pass. Covers any language, including copy on pages, slides, charts and images. Keep verbatim text intact."
 disable-model-invocation: true
 ---
 
 # Unslop
 
-Edit text to remove AI patterns. For a pass over a whole repository, and before a public draft such as a post, thread, reply or email goes to the user for approval, fetch the current [Wikipedia:Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) and the [tropes.fyi directory](https://tropes.fyi/directory) with `scripts/fetch_guides.sh <scratch-dir>` and brief a fresh reviewer using [references/reviewer-brief.md](references/reviewer-brief.md), because their lists change. When the text promotes or rewrites the author's own published writing, start from their approved sentences rather than writing new ones. Scan for the patterns below, then rewrite. Preserve meaning and match the intended tone. Fix meaning and clarity first, with rules 27 to 34, and the other tells after that. Keep a pattern when removing it would make the sentence less clear or would only swap in a synonym. After the pass, check each rewritten sentence that says "only" or "every", or that sums up another section, against that section.
+Edit only the prose in scope. For a writing workflow, work on the words you are drafting. For a rewrite, edit the requested passage. Leave verbatim text, quotations, code, identifiers and data intact. Preserve the author's voice, uncertainty, technical qualifications and precise terms even when a style rule below suggests a change. For an exact quote or a question about a text, give the requested answer without rewriting the source.
+
+For a requested repository-wide pass or a public draft going to the user for approval, fetch the current [Wikipedia:Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) and the [tropes.fyi directory](https://tropes.fyi/directory) with `scripts/fetch_guides.sh <scratch-dir>` and brief a fresh reviewer using [references/reviewer-brief.md](references/reviewer-brief.md), because their lists change. When the text promotes or rewrites the author's own published writing, start from their approved sentences rather than writing new ones. Scan for the patterns below, then rewrite. Preserve meaning and match the intended tone. Fix meaning and clarity first, with rules 27 to 34, and the other tells after that. Keep a pattern when removing it would make the sentence less clear or would only swap in a synonym. After the pass, check each rewritten sentence that says "only" or "every", or that sums up another section, against that section.
 
 Rule numbers are stable ids that other skills cite. A removed rule leaves a gap.
 

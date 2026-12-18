@@ -1,14 +1,16 @@
 ---
 name: show-me-your-work
-description: "Keep a reviewable decision trail for long-running or unattended work: a TSV log with one row per decision (what, why, evidence, result). Local by default; commit it when a reviewer needs the trail to trust the result. Use for /show-me-your-work, autonomous or multi-phase runs, or work a human reviews after stepping away."
+description: "Keep a decision log for a migration, multi-phase or unattended run, or when asked to record decisions and evidence. Use for /show-me-your-work. A short question about the last command needs a direct answer."
 disable-model-invocation: true
 ---
 
 # Show me your work
 
-Keep one canonical log.
+Keep one canonical log. Use the project's existing decision record in its own format. Append each consequential choice, why you made it, a durable evidence pointer and the result. Apply the [rules](#rules) below to those entries. Use the TSV format and helper below only when there is no project format or the caller requires TSV.
 
-## The format
+For ordinary work, check the evidence pointers and report the outcome and open items. Stop there. Read transcripts or commission an independent trail review only when the user requests that audit or a governing workflow requires it. A required code review still applies.
+
+## TSV format
 
 A single TSV file, one row per decision. Cells stay single-line. Evidence is a pointer, not prose.
 
@@ -31,7 +33,7 @@ ts	phase	decision	why	evidence	result
 2026-05-24T12:30:00Z	widget	threw out a helper's work because its screenshots were blank	checked the real files instead of trusting its summary	worktree reset	reverted, tightened the instructions for next time
 ```
 
-## Logging a row
+### Logging a row
 
 Write each entry the way you'd tell a teammate what you did. Plain words, concrete actions, no AI speak or abstract jargon (the **unslop** skill applies to log text too).
 
@@ -41,7 +43,7 @@ Log decision points and checkpoints, not every action: a fork chosen, a unit com
 
 A run is one agent conversation, including its later turns and any summary of it. A pickup, a replacement agent, or a new chat starts a new run. When a run adds to a log that already has rows, its first row has phase `start`, and so does its first row after another run's `start` row. So a run that comes back to a log in a later turn first reads the log's last rows to see whether another run wrote since. A `start` row names the `ts` range of the rows before it that this run did not write, and its evidence names this run, such as its agent id. Use phase `start` for nothing else.
 
-## Where it lives
+### Where it lives
 
 By default the log is a working artifact, not committed. Keep it at `decisions.tsv` in the work dir, or `.audit/<task-slug>.tsv` when several efforts run at once, and leave it out of git.
 
@@ -57,9 +59,13 @@ Commit it only when the work is ambitious enough that a reviewer needs the trail
 - A row that closes an approved item quotes that approval and names any part of it left undone.
 - Write a re-run's output to a new file, so the earlier result stays readable as evidence.
 - When a correction removes the reason a decision rested on, reopen that decision with a new row.
-- Evidence must outlive cleanup and other runs. Point a row only at files this run owns, never into a scratch folder, `/tmp` or another session's folder. Prefer the smallest lasting artifact, such as a commit, a patch or a log. Before cleanup, copy each cited file next to the log, except bulk output such as renders that a commit or patch already reproduces. Delete scratch files only after the transcript audit below, because the audit follows their pointers. Write each kept script so it runs from the project, not from scratch paths.
+- Evidence must outlive cleanup and other runs. Point a row only at files this run owns, never into a scratch folder, `/tmp` or another session's folder. Prefer the smallest lasting artifact, such as a commit, a patch or a log. Before cleanup, copy each cited file next to the log, except bulk output such as renders that a commit or patch already reproduces. If a transcript audit applies, keep the scratch files until it finishes. Write each kept script so it runs from the project, not from scratch paths.
 
-## Audit the log against the transcript
+## Full audit
+
+Run the following audit steps only for a requested or required audit. With an existing project log, read “row” as one decision entry. Follow any narrower request, such as a transcript check alone.
+
+### Audit the log against the transcript
 
 At the end of the run, before handing back, check the log told the truth. Read this run's transcript, found per [harnesses.md](../poteto-mode/references/harnesses.md) (Transcripts). Stay inside this workspace's transcripts. Reading other projects' transcripts reads unrelated private chats. Walk this run's rows against what actually happened. Each stretch of them begins at one of this run's `start` rows, or at the first row if this run created the log, and ends at the next `start` row of another run:
 
@@ -70,7 +76,7 @@ At the end of the run, before handing back, check the log told the truth. Read t
 
 Correct the log, not the story. The audit never edits or removes a row, even an invented one. When a row records neither a real decision nor a real action, or its claim or evidence is wrong, add a row that supersedes it with what actually happened and a pointer that resolves. This audit does not check rows outside this run's stretches. If this run's own work shows one of them is wrong, supersede it like any wrong call.
 
-## Cross-model review of the trail
+### Cross-model review of the trail
 
 Before handing back, run a reviewer from a different vendor than the model that did the work, with vendors as [harnesses.md](../poteto-mode/references/harnesses.md) (Defaults) defines them. A run that publishes along the way, such as a release or a push, runs this review before each publish, over the rows that publish covers. Use a read-only cross-harness seat per [harnesses.md](../poteto-mode/references/harnesses.md) (Cross-harness seats), on the model and effort of the `trail review` role, its first entry from another vendor, resolved per [harnesses.md](../poteto-mode/references/harnesses.md) (Models). A model picked from whatever the tool lists is a silent downgrade. Put the log and transcript paths in its brief. Self-review is not a substitute. A model whose verdicts are evidence in the trail, such as a sparring partner or an earlier judge, did part of the work. Pick another vendor, or say in the Attention line that the reviewer also sparred. The reviewer reads the audit trail and the run's transcript, then flags what the user should pay attention to. Not a redo of the work, a scan for what's suboptimal or risky. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill.
 
@@ -81,7 +87,7 @@ Before handing back, run a reviewer from a different vendor than the model that 
 
 A change made after the review is unreviewed. Before handing back, send a code change's diff since the reviewed commit to a fresh reviewer with a brief sized to that diff, however small. Check each text fix yourself against its finding and its source, and send it to one fresh reviewer only when it changes what a reader is told to do, such as a command, a path or a figure. Any further re-check of that text needs the user's yes. Naming a change in the Attention section does not stand in for its review.
 
-Every reply for a run that produced a trail ends with an "Attention" section. Lead with the reviewer's model and what its brief gave it, on its own line (`reviewed by <model>, given <inputs>`), then list each flag pointing to specific rows or moments. A flag for a gap you left open names the attempt you made to close it and the error that stopped it. A gap with no attempt behind it goes back to work before the reply, because the user returns it with "fix". "No flags" is a valid value. The model name is not.
+For a full audit, end the reply with an "Attention" section. Name the reviewer and inputs, then list each flag with the decision or moment it concerns. Try to close each gap. State what stopped you for any that remain. If the review found no flags, say so.
 
 ## Reviewing the trail
 
