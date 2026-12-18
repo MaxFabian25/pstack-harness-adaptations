@@ -126,7 +126,7 @@ Inside T3 Code, pass `providerInstanceId: "antigravity"`, `model`, and `options:
 - When a later step reads the seat's transcript (Eval), drop `--ephemeral` so Codex keeps the rollout. Its `session_meta` cwd is the `-C` directory. A `claude -p` run keeps its transcript by default.
 - When the check exits 1, a Claude seat that did start fails the same way, or the `codex` CLI is missing or not signed in, run the seat in this harness on the strongest native model, say so, and mark the panel as single-vendor in the reply. Agreement between same-vendor seats is weaker evidence.
 
-When the user names the model for a seat, a label such as `gpt-6-astra-max` is usually a model name plus an effort. Look the model up by its base name, pass the effort as a setting, and say how you read the label so the user can correct it. When that model or provider is unavailable, say so and do not switch to another one unasked.
+When the user names the model for a seat, a label such as `gpt-6-astra-max` is usually a model name plus an effort. Look the model up by its base name, pass the effort as a setting, and say how you read the label so the user can correct it. When that model or provider is unavailable, say so and use the fallback that the operator's rules or `models.md` name. Without one, do not switch to another unasked.
 
 ### Speed
 

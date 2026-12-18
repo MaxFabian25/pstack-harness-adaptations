@@ -10,7 +10,7 @@ If the lesson needs judgment and cannot be encoded, make the instruction more pr
 
 **Corollary:** If the fix is structural, only use the structural fix. The instruction is the symptom.
 
-Put the structure where the next session meets it: the design itself, a type, a lint whose error names the fix, a test in CI or a skill's script. A hook reminds. It refuses a call only to stop damage that can't be undone, such as a leaked password or an unapproved message.
+Put the structure where the next session meets it: the design itself, a type, a lint whose error names the fix, a test in CI or a skill's script. Leave agent hooks out of that list. They judge a call by its wording, so they stop legitimate work and fill the context with reminders. The one use for a hook is to stop damage that can't be undone, such as a leaked password or an unapproved message, until the tool itself prevents it.
 
 Before a check blocks anything, run it on past work that was fine. If it stops any of that work, narrow it or drop it. A check that misses a few real cases is still worth having. A guard against damage that can't be undone is the exception. Narrow it only as far as it still catches every real case, and keep it even if it then stops some good work.
 
