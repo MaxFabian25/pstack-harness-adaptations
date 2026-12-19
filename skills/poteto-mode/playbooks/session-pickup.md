@@ -17,7 +17,7 @@ Check that main, or the target branch if different, hasn't already solved the pr
 - **Rework** a part whose design no longer fits, with the smallest viable change within the requested scope.
 - **Retire** if main already solved it. Recommend closing it with the evidence. Closure needs its own authority. An open competing PR alone doesn't prove the problem is solved.
 
-If asked to rebase, rebase in every case, and say so if the work looks obsolete. A read-only check ends with a recommendation.
+If asked to rebase, rebase in every case under the same branch and lease rules, and say so if the work looks obsolete. If the rebase leaves no commits, report that instead of pushing, because the push could close the pull request. A read-only check ends with a recommendation.
 
 #### Contributor credit
 
