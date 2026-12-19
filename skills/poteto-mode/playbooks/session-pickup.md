@@ -13,11 +13,11 @@
 
 Check that main, or the target branch if different, hasn't already solved the problem. Then continue:
 
-- **Update** if it hasn't. Preserve main's current behavior outside the fix, compare the resulting diff with the original intent and run focused checks. Use the existing branch and lease rules. If asked to rebase, rebase, and say so if the work looks obsolete.
+- **Update** if it hasn't. Preserve main's current behavior outside the fix, compare the resulting diff with the original intent and run focused checks. Use the existing branch and lease rules.
 - **Rework** a part whose design no longer fits, with the smallest viable change within the requested scope.
 - **Retire** if main already solved it. Recommend closing it with the evidence. Closure needs its own authority. An open competing PR alone doesn't prove the problem is solved.
 
-A read-only check ends with a recommendation.
+If asked to rebase, rebase in every case, and say so if the work looks obsolete. A read-only check ends with a recommendation.
 
 #### Contributor credit
 
