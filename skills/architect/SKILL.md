@@ -10,4 +10,4 @@ For a mechanical edit such as renaming a private parameter, follow the existing 
 
 Sketch two designs yourself before writing code. Show the types, signatures and module boundaries that differ. Pick the one where each piece of state has one owner, each task has one way to do it and callers need to know least. Revisit that choice if implementation forces repeated workarounds.
 
-Use [arena](../arena/SKILL.md) only when the user or a governing workflow explicitly calls for competing implementations. For a disputed design, test the assumption that would change the choice.
+For a large or contested design, run the [arena](../arena/SKILL.md) skill instead of sketching alone.

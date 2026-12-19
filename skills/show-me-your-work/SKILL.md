@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Keep one canonical log. Use the project's existing decision record in its own format. Append each consequential choice, why you made it, a durable evidence pointer and the result. Apply the [rules](#rules) below to those entries. Use the TSV format and helper below only when there is no project format or the caller requires TSV.
 
-For ordinary work, check the evidence pointers and report the outcome and open items. Stop there. Read transcripts or commission an independent trail review only when the user requests that audit or a governing workflow requires it. A required code review still applies.
+For ordinary work, check the evidence pointers and report the outcome and open items. At the end of a long, multi-phase or unattended run, or when asked, also run the [full audit](#full-audit).
 
 ## TSV format
 
@@ -63,7 +63,7 @@ Commit it only when the work is ambitious enough that a reviewer needs the trail
 
 ## Full audit
 
-Run the following audit steps only for a requested or required audit. With an existing project log, read “row” as one decision entry. Follow any narrower request, such as a transcript check alone.
+Run both steps below. With an existing project log, read “row” as one decision entry. Follow any narrower request, such as a transcript check alone.
 
 ### Audit the log against the transcript
 
@@ -78,7 +78,7 @@ Correct the log, not the story. The audit never edits or removes a row, even an 
 
 ### Cross-model review of the trail
 
-Before handing back, run a reviewer from a different vendor than the model that did the work, with vendors as [harnesses.md](../poteto-mode/references/harnesses.md) (Defaults) defines them. A run that publishes along the way, such as a release or a push, runs this review before each publish, over the rows that publish covers. Use a read-only cross-harness seat per [harnesses.md](../poteto-mode/references/harnesses.md) (Cross-harness seats), on the model and effort of the `trail review` role, its first entry from another vendor, resolved per [harnesses.md](../poteto-mode/references/harnesses.md) (Models). A model picked from whatever the tool lists is a silent downgrade. Put the log and transcript paths in its brief. Self-review is not a substitute. A model whose verdicts are evidence in the trail, such as a sparring partner or an earlier judge, did part of the work. Pick another vendor, or say in the Attention line that the reviewer also sparred. The reviewer reads the audit trail and the run's transcript, then flags what the user should pay attention to. Not a redo of the work, a scan for what's suboptimal or risky. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill.
+Before handing back, run a reviewer from a different vendor than the model that did the work, with vendors as [harnesses.md](../poteto-mode/references/harnesses.md) (Defaults) defines them. A run that publishes along the way, such as a release, runs this review before each publish, over the rows that publish covers. Use a read-only cross-harness seat per [harnesses.md](../poteto-mode/references/harnesses.md) (Cross-harness seats), on the model and effort of the `trail review` role, its first entry from another vendor, resolved per [harnesses.md](../poteto-mode/references/harnesses.md) (Models). A model picked from whatever the tool lists is a silent downgrade. Put the log and transcript paths in its brief. Self-review is not a substitute. A model whose verdicts are evidence in the trail, such as a sparring partner or an earlier judge, did part of the work. Pick another vendor, or say in the Attention line that the reviewer also sparred. The reviewer reads the audit trail and the run's transcript, then flags what the user should pay attention to. Not a redo of the work, a scan for what's suboptimal or risky. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill.
 
 - Decisions logged with weak or absent evidence.
 - Verification steps skipped or claimed without proof in the transcript.
