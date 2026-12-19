@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Keep one canonical log. Use the project's existing decision record in its own format. Append each consequential choice, why you made it, a durable evidence pointer and the result. Apply the [rules](#rules) below to those entries. Use the TSV format and helper below only when there is no project format or the caller requires TSV.
 
-For ordinary work, check the evidence pointers and report the outcome and open items. Stop there. Read transcripts or commission an independent trail review only when the user requests that audit or a governing workflow requires it. A required code review still applies.
+For ordinary work, check the evidence pointers and report the outcome and open items. At the end of a long, multi-phase or unattended run, or when asked, also run the [full audit](#full-audit).
 
 ## TSV format
 
@@ -63,7 +63,7 @@ Commit it only when the work is ambitious enough that a reviewer needs the trail
 
 ## Full audit
 
-Run the following audit steps only for a requested or required audit. With an existing project log, read “row” as one decision entry. Follow any narrower request, such as a transcript check alone.
+Run both steps below. With an existing project log, read “row” as one decision entry. Follow any narrower request, such as a transcript check alone.
 
 ### Audit the log against the transcript
 
