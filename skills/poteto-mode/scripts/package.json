@@ -3,8 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "bun --bun vp test run watch-pr",
-    "test:ci": "bun --bun vp test run --root ../../.. scripts/ci.test.ts",
+    "test": "export BUN_TEST_OPTIONS=\"$BUN_OPTIONS\"; [ -z \"$BUN_OPTIONS\" ] || export BUN_OPTIONS=; env bun --no-env-file run-tests.ts watch-pr",
     "test:seat": "vp test run claude-seat-check.test.mjs",
     "typecheck": "tsc --project watch-pr/tsconfig.json --noEmit --strict"
   },
