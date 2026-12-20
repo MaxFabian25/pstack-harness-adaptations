@@ -13,6 +13,14 @@ test("Poteto scripts, tests and their lock affect Poteto alone", () => {
   }
 });
 
+test("the render guide supplies the CSS for the Statechart tests", () => {
+  expect(suites("skills/statechart/references/render.md")).toEqual(["Statechart"]);
+  expect(suites("skills/poteto-mode/scripts/bootstrap.ts", "skills/statechart/references/render.md")).toEqual([
+    "Poteto",
+    "Statechart",
+  ]);
+});
+
 test("Statechart includes its Markdown fixtures and dependencies", () => {
   for (const file of ["worker.ts", "test/corpus/Counter/report.md", "package-lock.json"]) {
     expect(suites("skills/statechart/scripts/" + file)).toEqual(["Statechart"]);

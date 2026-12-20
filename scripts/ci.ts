@@ -8,7 +8,7 @@ const suites = [
   },
   {
     name: "Statechart",
-    paths: /^skills\/statechart\/scripts\//u,
+    paths: /^skills\/statechart\/(?:scripts\/|references\/render\.md$)/u,
     run: () => $`npm ci && npm test`.cwd("skills/statechart/scripts"),
   },
 ];
