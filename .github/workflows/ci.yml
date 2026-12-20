@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.run_attempt > 1 && github.run_id || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    uses: MaxFabian25/effect-config/.github/workflows/run-tests.yml@a86c2ce24c47933a0338becf07a7312d01d502dc
+    with:
+      runs-on: ubuntu-latest
+      bun-version: "1.4.5"
+      node-version: "24.14.0"
+      setup-command: |
+        bun install --cwd skills/poteto-mode/scripts --frozen-lockfile
+        bun run --cwd skills/poteto-mode/scripts typecheck
+        bun test ./scripts/ci.test.ts
+      test-command: bun scripts/ci.ts
+      pull-request-test-command: bun scripts/ci.ts "$BASE_SHA"
+
+  main:
+    needs: verify
+    if: always()
+    permissions:
+      actions: read
+      contents: write
+      issues: write
+    uses: MaxFabian25/effect-config/.github/workflows/main-status.yml@a86c2ce24c47933a0338becf07a7312d01d502dc
+    with:
+      runs-on: ubuntu-latest
+      results: ${{ toJSON(needs) }}
