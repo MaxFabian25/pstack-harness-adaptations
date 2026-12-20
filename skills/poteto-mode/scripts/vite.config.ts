@@ -9,6 +9,7 @@ const files = /(?:^|\s)["']?--(?:no-)?env-file(?:=|["']?(?:\s|$))/.test(options 
 
 export default defineConfig({
   envDir: false,
+  ...(callerMode === undefined ? {} : { envPrefix: [] }),
   oxc: { include: /\.([cm]?ts|[jt]sx)$/ },
   test: {
     ...(callerMode === undefined
