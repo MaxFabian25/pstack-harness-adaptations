@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import fc from "fast-check";
 import type { Event, Goal, Script, Step } from "../lean/ir.ts";
 import { attribute } from "../lean/passes/attribute.ts";

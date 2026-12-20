@@ -4,7 +4,7 @@ const suites = [
   {
     name: "Poteto",
     paths: /^skills\/poteto-mode\/scripts\//u,
-    run: () => $`bun run test && node --test claude-seat-check.test.mjs`.cwd("skills/poteto-mode/scripts"),
+    run: () => $`bun run test && bun run test:seat`.cwd("skills/poteto-mode/scripts"),
   },
   {
     name: "Statechart",

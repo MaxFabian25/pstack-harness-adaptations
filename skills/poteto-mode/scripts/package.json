@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "bun test watch-pr",
+    "test": "export BUN_TEST_OPTIONS=\"$BUN_OPTIONS\"; [ -z \"$BUN_OPTIONS\" ] || export BUN_OPTIONS=; env bun --no-env-file run-tests.ts watch-pr",
+    "test:seat": "vp test run claude-seat-check.test.mjs",
     "typecheck": "tsc --project watch-pr/tsconfig.json --noEmit --strict"
   },
   "dependencies": {
@@ -11,6 +12,9 @@
   },
   "devDependencies": {
     "bun-types": "latest",
-    "typescript": "latest"
+    "typescript": "latest",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
+    "vite-plus": "1.11.1",
+    "vitest": "5.1.2"
   }
 }

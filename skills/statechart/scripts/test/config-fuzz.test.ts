@@ -3,14 +3,14 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { test } from "node:test";
+import { test } from "vitest";
 import { fileURLToPath } from "node:url";
 import { configText } from "../backends/cfg.ts";
 import { readConfig } from "../frontends/config.ts";
 import { type Checks, readChecks } from "../frontends/spec.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const skip = !process.env.TLA2TOOLS && "set TLA2TOOLS to the path of tla2tools.jar to run TLC";
+const skip = !process.env.TLA2TOOLS;
 const SEED = 1;
 const CONFIGS = 4000;
 const KEYWORDS =
@@ -197,9 +197,9 @@ function model(reading: Reading | undefined) {
 test(
   `${CONFIGS} configs from seed ${SEED} read in the skill as in TLC, or stop before TLC runs`,
   { skip },
-  (t) => {
+  ({ onTestFinished }) => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "statechart-config-fuzz-"));
-    t.after(() => fs.rmSync(dir, { recursive: true }));
+    onTestFinished(() => fs.rmSync(dir, { recursive: true }));
     const random = mulberry32(SEED);
     const cases: {
       i: number;

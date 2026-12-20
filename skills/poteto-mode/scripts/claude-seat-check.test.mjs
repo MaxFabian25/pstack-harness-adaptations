@@ -4,10 +4,10 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import process from "node:process";
-import { afterEach, test } from "node:test";
+import { afterEach, test } from "vitest";
 
 const script = join(import.meta.dirname, "claude-seat-check.mjs");
-const stubbed = { skip: process.platform === "win32" && "stub claude is a shell script" };
+const stubbed = { skip: process.platform === "win32" };
 const limitLine = "You've hit your weekly limit · resets Oct 24, 1pm (UTC)";
 const advice = "Tell the user before dispatching, run the seat natively, and mark the panel single-vendor.";
 

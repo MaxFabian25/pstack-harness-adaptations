@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { inspect } from "node:util";
 import { checkLeanView } from "../lean/frontends/view.ts";
 import {
