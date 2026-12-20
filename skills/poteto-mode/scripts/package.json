@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "bun test watch-pr",
+    "test": "bun --bun vp test run watch-pr",
+    "test:ci": "bun --bun vp test run --root ../../.. scripts/ci.test.ts",
+    "test:seat": "vp test run claude-seat-check.test.mjs",
     "typecheck": "tsc --project watch-pr/tsconfig.json --noEmit --strict"
   },
   "dependencies": {
@@ -11,6 +13,9 @@
   },
   "devDependencies": {
     "bun-types": "latest",
-    "typescript": "latest"
+    "typescript": "latest",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
+    "vite-plus": "1.11.1",
+    "vitest": "5.1.2"
   }
 }

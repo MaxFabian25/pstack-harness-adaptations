@@ -23,7 +23,7 @@ jobs:
       setup-command: |
         bun install --cwd skills/poteto-mode/scripts --frozen-lockfile
         bun run --cwd skills/poteto-mode/scripts typecheck
-        bun test ./scripts/ci.test.ts
+        bun run --cwd skills/poteto-mode/scripts test:ci
       test-command: bun scripts/ci.ts
       pull-request-test-command: bun scripts/ci.ts "$BASE_SHA"
 

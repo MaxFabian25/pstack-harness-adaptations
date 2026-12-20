@@ -4,7 +4,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
-import { before, test } from "node:test";
+import { beforeAll, test } from "vitest";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import fc from "fast-check";
 import { encodeText, renderFlow } from "../lean/backends/mermaid.ts";
@@ -51,7 +51,7 @@ const install = (name: string, checkPkg: string, ...packages: string[]) => {
 let render: RenderFn;
 let mermaid: MermaidApi;
 
-before(async () => {
+beforeAll(async () => {
   const pele = install("test-lean-pele-1.9.0", "pele", "pele@1.9.0");
   ({ render } = await import(pathToFileURL(pele.resolve("pele")).href));
 

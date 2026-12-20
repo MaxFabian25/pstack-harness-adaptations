@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { parseFacts } from "../lean/frontends/facts.ts";
 import { type Decl, type Facts, FORMAT_VERSION, type Outside, SUPPORTED_LEAN } from "../lean/ir.ts";
 import { budgetLemmas } from "../lean/passes/budget.ts";

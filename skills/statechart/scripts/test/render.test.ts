@@ -4,7 +4,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
-import { before, test } from "node:test";
+import { beforeAll, test } from "vitest";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { mermaid as chartText } from "../backends/mermaid.ts";
 import type { Graph } from "../ir.ts";
@@ -39,7 +39,7 @@ const install = (name: string, ...packages: string[]) => {
 let render: Render;
 let mermaid: Mermaid;
 let html: Html;
-before(async () => {
+beforeAll(async () => {
   const pele = install("test-pele-1.9.0", "pele@1.9.0");
   ({ render } = await import(pathToFileURL(pele.resolve("pele")).href));
 

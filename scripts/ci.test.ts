@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import { selectSuites } from "./ci";
 
 const suites = (...paths: string[]) => selectSuites(paths).map((suite) => suite.name);
