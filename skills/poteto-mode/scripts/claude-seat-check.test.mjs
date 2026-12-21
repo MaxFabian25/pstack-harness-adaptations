@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import process from "node:process";
-import { afterEach, test } from "vitest";
+import { afterEach, test } from "bun:test";
 
 const script = join(import.meta.dirname, "claude-seat-check.mjs");
 const stubbed = { skip: process.platform === "win32" };

@@ -15,19 +15,15 @@ concurrency:
 
 jobs:
   verify:
-    uses: MaxFabian25/effect-config/.github/workflows/run-tests.yml@a86c2ce24c47933a0338becf07a7312d01d502dc
+    uses: MaxFabian25/effect-config/.github/workflows/run-tests.yml@942bcd40dfd8efa8300242b4b8bda2bcb65415e9
     with:
       runs-on: ubuntu-latest
-      bun-version: "1.4.5"
+      bun-version: "1.5.0"
       node-version: "24.14.0"
       setup-command: |
         bun install --cwd skills/poteto-mode/scripts --frozen-lockfile
         bun run --cwd skills/poteto-mode/scripts typecheck
-        (
-          export BUN_TEST_OPTIONS="${BUN_OPTIONS-}"
-          [ -z "$BUN_TEST_OPTIONS" ] || export BUN_OPTIONS=
-          bun --no-env-file skills/poteto-mode/scripts/run-tests.ts scripts/ci.test.ts
-        )
+        bun --no-env-file test scripts/ci.test.ts
       test-command: bun scripts/ci.ts
       pull-request-test-command: bun scripts/ci.ts "$BASE_SHA"
 
@@ -38,7 +34,7 @@ jobs:
       actions: read
       contents: write
       issues: write
-    uses: MaxFabian25/effect-config/.github/workflows/main-status.yml@a86c2ce24c47933a0338becf07a7312d01d502dc
+    uses: MaxFabian25/effect-config/.github/workflows/main-status.yml@942bcd40dfd8efa8300242b4b8bda2bcb65415e9
     with:
       runs-on: ubuntu-latest
       results: ${{ toJSON(needs) }}
