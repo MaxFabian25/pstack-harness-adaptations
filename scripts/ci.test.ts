@@ -15,7 +15,7 @@ test("Poteto scripts, tests and their lock affect Poteto alone", () => {
 
 test("the render guide supplies the CSS for the Statechart tests", () => {
   expect(suites("skills/statechart/references/render.md")).toEqual(["Statechart"]);
-  expect(suites("skills/poteto-mode/scripts/bootstrap.ts", "skills/statechart/references/render.md")).toEqual([
+  expect(suites("skills/poteto-mode/scripts/watch-pr/cli.ts", "skills/statechart/references/render.md")).toEqual([
     "Poteto",
     "Statechart",
   ]);
