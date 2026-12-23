@@ -6,8 +6,6 @@ import { renderJson, renderPretty } from "./render.ts";
 import type { GitHubReader, ReviewThread, WatcherVerdict } from "./types.ts";
 import { parsePrNumber } from "./types.ts";
 
-const silentIo = { stdout: () => {}, stderr: () => {} };
-
 function testRuntime(reader: GitHubReader): {
   readonly runtime: CliRuntime;
   readonly stdout: string[];
@@ -35,7 +33,7 @@ function testRuntime(reader: GitHubReader): {
 
 describe("parseArgs", () => {
   it("uses the specified defaults", () => {
-    expect(parseArgs([], silentIo)).toMatchObject({
+    expect(parseArgs([])).toMatchObject({
       owner: null,
       repo: null,
       pr: null,
@@ -54,7 +52,7 @@ describe("parseArgs", () => {
   });
 
   it("takes --repo as owner/name when --owner is absent", () => {
-    expect(parseArgs(["--repo", "acme/widgets"], silentIo)).toMatchObject({
+    expect(parseArgs(["--repo", "acme/widgets"])).toMatchObject({
       owner: "acme",
       repo: "widgets",
     });
@@ -76,8 +74,7 @@ describe("parseArgs", () => {
         "3",
         "--allow-draft",
         "--pretty",
-      ],
-      silentIo
+      ]
     );
     expect(parsed.mode).toBe("queued-stack");
     expect(parsed.stackPrs.map(Number)).toEqual([10, 11, 12]);
@@ -94,6 +91,8 @@ describe("parseArgs", () => {
   it("rejects every invalid mode and numeric shape as usage", async () => {
     const invalid = [
       ["--unknown"],
+      ["extra"],
+      ["--pr"],
       ["--interval", "0"],
       ["--sweep-interval", "-1"],
       ["--timeout", "-1"],
@@ -323,10 +322,13 @@ describe("main", () => {
   });
 
   it("shows help without touching the reader", async () => {
-    const reader = fakeReader();
-    const harness = testRuntime(reader);
-    expect(await main(["--help"], harness.runtime)).toBe(0);
-    expect(harness.stdout.join("")).toContain("JSON (NDJSON while polling)");
-    expect(reader.calls).toEqual([]);
+    for (const argv of [["--help"], ["-h"], ["--unknown", "--help"]]) {
+      const reader = fakeReader();
+      const harness = testRuntime(reader);
+      expect(await main(argv, harness.runtime)).toBe(0);
+      expect(harness.stdout.join("")).toContain("JSON (NDJSON while polling)");
+      expect(harness.stdout.join("")).toContain("--interval <seconds>");
+      expect(reader.calls).toEqual([]);
+    }
   });
 });

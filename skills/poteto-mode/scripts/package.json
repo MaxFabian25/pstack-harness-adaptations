@@ -8,9 +8,6 @@
     "test:seat": "bun --no-env-file test claude-seat-check.test.mjs",
     "typecheck": "tsc --project watch-pr/tsconfig.json --noEmit --strict"
   },
-  "dependencies": {
-    "commander": "14.0.0"
-  },
   "devDependencies": {
     "bun-types": "latest",
     "typescript": "latest"
