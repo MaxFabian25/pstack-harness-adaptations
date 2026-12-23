@@ -193,6 +193,8 @@ To make one project skill serve both harnesses, check the repository's existing 
 
 Use the current skill catalog to locate authoring material. Claude Code uses its available `skill-creator`. Codex uses `writing-for-agents` and its `SKILL-MECHANICS.md`. Keep disabled skills disabled. Edit the reviewed source and follow the project's release workflow before installing it.
 
+The reviewed source is the repository that the installed copy is built from. The operator's own rules win where they name it. For pstack, read the install section of the [README](../../../README.md). For any other skill, follow its symlink, its plugin's manifest and marketplace entry, or the record of the tool that installed it, until you reach a repository. A project or user skill that no tool installs is its own source.
+
 For a behavioral change, use the authoring skill's draft, test, and iterate procedure, or the [Eval playbook](../playbooks/eval.md) when that procedure is unavailable. For a description tune, retain should-trigger and should-not-trigger queries, the missed incident among them. Compare the old and new descriptions through the actual harness, inspect invocation in the transcripts, then revise and rerun affected cases. Use the creator's description-optimization loop when available. A frontmatter check alone does not test triggering. Subjective prose follows the caller's user-review procedure.
 
 ## Standing instructions and modes

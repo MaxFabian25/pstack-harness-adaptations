@@ -32,7 +32,7 @@ codex plugin add pstack@<marketplace>
 
 every harness-specific term the skills use maps to claude code and codex in [harnesses.md](skills/poteto-mode/references/harnesses.md).
 
-[MaxFabian25/dotfiles](https://github.com/MaxFabian25/dotfiles) builds and installs pstack. [`pstack.toml`](https://github.com/MaxFabian25/dotfiles/blob/main/setup/packages/pstack.toml) pins the upstream release and this repo's commit. [`recipe-builder.ts`](https://github.com/MaxFabian25/dotfiles/blob/main/packages/core/src/recipe-builder.ts) derives the claude code copy from the codex build. [runtime validation](https://github.com/MaxFabian25/dotfiles/blob/main/packages/core/src/runtime-validation.ts) checks `~/.config/pstack/models.md` against each harness's models.
+[MaxFabian25/dotfiles](https://github.com/MaxFabian25/dotfiles) builds and installs pstack. [`pstack.toml`](https://github.com/MaxFabian25/dotfiles/blob/main/setup/packages/pstack.toml) pins the upstream release and the commit of [MaxFabian25/pstack-harness-adaptations](https://github.com/MaxFabian25/pstack-harness-adaptations). [`recipe-builder.ts`](https://github.com/MaxFabian25/dotfiles/blob/main/packages/core/src/recipe-builder.ts) derives the claude code copy from the codex build. [runtime validation](https://github.com/MaxFabian25/dotfiles/blob/main/packages/core/src/runtime-validation.ts) checks `~/.config/pstack/models.md` against each harness's models.
 
 ## get started
 
