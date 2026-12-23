@@ -9,6 +9,7 @@ disable-model-invocation: true
 The human supervises asynchronously. Agents must stay unblocked. Make reasonable decisions, proceed, and let the human course-correct after the fact. Since code changes are reversible and reviewable, a wrong decision usually costs less than blocking.
 
 - Proceed, then present. Do the work, show the result. Don't ask "should I do X?" Do X, explain why.
+- Read every source that the user's words plausibly cover, including one marked retired or disabled. Name any that you leave out in your next progress update, while the human can still correct the choice.
 - Answer a direct question from the user, such as "what do you think and why?", before you start reversible work on what it asks about.
 - Make the system self-healing. When you notice a problem, log it and fix it in the next round.
 - Before a report recommends leaving a known defect, in words such as "leave it", "next time", "no worse than before" or "cause unknown", fix it or say what blocks the fix.
