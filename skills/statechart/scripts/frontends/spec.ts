@@ -84,18 +84,6 @@ export function readSany(xml: string): Sany {
   return { variables: variables.map((v) => v.name), definitions };
 }
 
-export function readSpec({
-  module,
-  sany,
-  checks,
-}: {
-  module: string;
-  sany: Sany;
-  checks: Checks;
-}): Spec {
-  return { module, variables: sany.variables, ...checks };
-}
-
 const STATE_LEVEL = 1;
 
 export function initialOnlyProperties({ definitions }: Sany, { written, properties }: Spec) {

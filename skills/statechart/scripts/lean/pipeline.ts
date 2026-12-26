@@ -7,6 +7,7 @@ import {
   type CompileOutput,
   type Drawn,
   type Facts,
+  hasSubtreeMark,
   type LeanCompileOptions,
   type ProofTree,
   type RootDrawn,
@@ -84,13 +85,7 @@ export function compileLean(facts: Facts, options: LeanCompileOptions = {}): Com
     budgetedProof = budgetBlocks({ roots: allBlocks });
 
     hasOpenGoals = budgetedProof.roots.some((r) => hasMarkInBlock(r.block, "open"));
-    hasProofFindings = budgetedProof.roots.some(
-      (r) =>
-        hasMarkInBlock(r.block, "open") ||
-        hasMarkInBlock(r.block, "sorry") ||
-        hasMarkInBlock(r.block, "error") ||
-        hasMarkInBlock(r.block, "restsOn"),
-    );
+    hasProofFindings = budgetedProof.roots.some((r) => hasSubtreeMark(r.block));
 
     const targetClean = !targetHasDoubt && !hasErrors && !hasOpenGoals && !hasProofFindings;
     const proofFlow = buildProofChart({

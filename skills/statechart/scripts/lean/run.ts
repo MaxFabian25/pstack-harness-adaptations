@@ -303,21 +303,24 @@ function bareSetup(filePath: string): string {
   });
 }
 
-export async function extractFactsBatch(input: {
-  file: string;
-  theorems: readonly string[];
-  signal?: AbortSignal;
-}): Promise<Facts[]> {
-  if (input.theorems.length === 0) return [];
-  const absFile = path.resolve(input.file);
-  if (!fs.existsSync(absFile)) throw new Error(`Cannot find Lean file ${input.file}.`);
+function openPackage(file: string) {
+  const absFile = path.resolve(file);
+  if (!fs.existsSync(absFile)) throw new Error(`Cannot find Lean file ${file}.`);
 
   const pkg = findPackageRoot(absFile);
   const pinnedVersion = pkg.toolchainFile
     ? parseLeanToolchain(fs.readFileSync(pkg.toolchainFile, "utf8"))
     : undefined;
   if (pinnedVersion) assertSupportedLean(pinnedVersion);
+  return { absFile, pkg, pinnedVersion };
+}
 
+export async function extractFactsBatch(input: {
+  file: string;
+  theorems: readonly string[];
+  signal?: AbortSignal;
+}): Promise<Facts[]> {
+  const { absFile, pkg, pinnedVersion } = openPackage(input.file);
   const toolchain = await resolveToolchain({
     pkgDir: pkg.dir,
     pinnedVersion,
@@ -402,17 +405,9 @@ export async function extractFacts(input: {
     return facts;
   }
 
-  const absFile = path.resolve(input.file);
-  if (!fs.existsSync(absFile)) throw new Error(`Cannot find Lean file ${input.file}.`);
-
-  const pkg = findPackageRoot(absFile);
-  const pinnedVersion = pkg.toolchainFile
-    ? parseLeanToolchain(fs.readFileSync(pkg.toolchainFile, "utf8"))
-    : undefined;
-  if (pinnedVersion) assertSupportedLean(pinnedVersion);
-
   const customCmd = process.env.STATECHART_LEAN_EXTRACT_CMD;
   if (customCmd) {
+    const { absFile, pkg } = openPackage(input.file);
     const res = await runChild({
       file: process.execPath,
       args: [customCmd, absFile, input.theorem],
@@ -427,7 +422,7 @@ export async function extractFacts(input: {
   }
 
   const [facts] = await extractFactsBatch({
-    file: absFile,
+    file: input.file,
     theorems: [input.theorem],
     signal: input.signal,
   });

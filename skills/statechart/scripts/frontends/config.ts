@@ -4,16 +4,7 @@ type ListField = "invariants" | "properties" | "constraints" | "actionConstraint
 type Section = {
   key: string;
   plural?: string;
-  field?:
-    | ListField
-    | "checkDeadlock"
-    | "init"
-    | "next"
-    | "spec"
-    | "view"
-    | "symmetry"
-    | "type"
-    | "typeConstraint";
+  field?: Exclude<keyof Config, "sections">;
   undefinedNoun?: string;
 };
 const isListField = (field: Section["field"]): field is ListField =>

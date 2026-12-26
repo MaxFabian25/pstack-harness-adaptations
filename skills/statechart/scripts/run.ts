@@ -11,7 +11,7 @@ import { readConfig } from "./frontends/config.ts";
 import { parseDot, splitLines } from "./frontends/dot.ts";
 import { readCounterexample, readMarks } from "./frontends/marks.ts";
 import { readMessages } from "./frontends/messages.ts";
-import { initialOnlyProperties, readChecks, readSany, readSpec } from "./frontends/spec.ts";
+import { initialOnlyProperties, readChecks, readSany } from "./frontends/spec.ts";
 import { readTrace } from "./frontends/trace.ts";
 import { type Break, readVerdict } from "./frontends/verdict.ts";
 import {
@@ -205,7 +205,7 @@ async function findTlc(cwd: string) {
   };
 }
 
-const exitClass = (status: number | null) =>
+const exitClass = (status: number | null): 0 | 1 | 2 =>
   status === 0 ? 0 : status === 11 || status === 12 || status === 13 ? 1 : 2;
 
 const tail = (r: FileResult) => {
@@ -328,7 +328,7 @@ export async function check(specFile: string, configFile: string): Promise<Check
     }
     const sany = readSany(fs.readFileSync(xml.stdout, "utf8"));
     const module = path.basename(specFile, ".tla");
-    const spec = { ...readSpec({ module, sany, checks }), folder };
+    const spec = { module, variables: sany.variables, ...checks };
     const rules = stateRules(spec);
     const all = [...rules];
     for (const name of spec.properties) all.push({ kind: "property", name });

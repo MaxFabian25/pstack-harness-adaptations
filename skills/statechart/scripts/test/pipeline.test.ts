@@ -133,7 +133,6 @@ const twoStates = (breaks: Rule[], property = "Settles"): CheckResult => ({
     properties: [property],
     deadlock: false,
     written: [],
-    folder: "",
   },
   paths: undefined,
   graph: {

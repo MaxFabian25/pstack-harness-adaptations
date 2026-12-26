@@ -113,7 +113,6 @@ function cloneDrawn(node: Drawn): Drawn {
     marks: new Set(node.marks),
     restsOnKinds: node.restsOnKinds ? new Set(node.restsOnKinds) : undefined,
     tags: [...node.tags],
-    differentGoals: node.differentGoals,
     foldedEntries: node.foldedEntries.map((e) => ({
       ...e,
       steps: [...e.steps],

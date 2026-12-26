@@ -38,20 +38,7 @@ function collectAllEntries(
   ancestorTags: readonly string[],
   out: BlockReportEntry[],
 ): void {
-  const entries =
-    block.foldedEntries.length > 0
-      ? block.foldedEntries
-      : [
-          {
-            entry: block.entry,
-            last: block.last,
-            tag: block.tags[0],
-            steps: block.steps,
-            inlined: block.inlined,
-            errorLabel: block.errorLabel,
-          },
-        ];
-
+  const entries = block.foldedEntries;
   for (const [idx, entry] of entries.entries()) {
     const id = entries.length > 1 ? `${stableId}[${idx + 1}]` : stableId;
     const caseTag =
@@ -177,16 +164,15 @@ export function buildReport(input: {
     }
   }
 
-  const reportRoots = allBlocks ?? budgetedBlocks?.roots;
-  if (script && reportRoots && reportRoots.length > 0) {
+  if (script && allBlocks && allBlocks.length > 0) {
     const goalById = new Map<GoalId, Goal>();
     for (const g of script.goals) goalById.set(g.id, g);
     const stepById = new Map<StepId, Step>();
     for (const s of script.steps) stepById.set(s.id, s);
 
     const entries: BlockReportEntry[] = [];
-    for (const [i, r] of reportRoots.entries()) {
-      const rootId = reportRoots.length === 1 ? "root" : `root${i}`;
+    for (const [i, r] of allBlocks.entries()) {
+      const rootId = allBlocks.length === 1 ? "root" : `root${i}`;
       collectAllEntries(r.block, rootId, [], entries);
     }
 

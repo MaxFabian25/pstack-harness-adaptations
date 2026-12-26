@@ -9,7 +9,7 @@ import vm from "node:vm";
 import { mermaid } from "../backends/mermaid.ts";
 import { report } from "../backends/report.ts";
 import { readConfig } from "../frontends/config.ts";
-import { readChecks, readSany, readSpec } from "../frontends/spec.ts";
+import { readChecks, readSany } from "../frontends/spec.ts";
 import { checkView, json } from "../frontends/view.ts";
 import {
   type Bug,
@@ -46,11 +46,8 @@ const corpus = (name: string, file: string) => path.join(here, "corpus", name, f
 const corpusSpec = (name: string) => {
   const configFile = corpus(name, `${name}.cfg`);
   const config = readConfig({ file: configFile, text: fs.readFileSync(configFile, "utf8") });
-  return readSpec({
-    module: name,
-    sany: readSany(fs.readFileSync(corpus(name, "sany.out"), "utf8")),
-    checks: readChecks({ configFile, config }),
-  });
+  const { variables } = readSany(fs.readFileSync(corpus(name, "sany.out"), "utf8"));
+  return { module: name, variables, ...readChecks({ configFile, config }) };
 };
 
 type StateRow = [id: string, vars: Vars, start?: boolean, breaks?: string[]];
@@ -232,7 +229,7 @@ test("a chart of only the bug paths words each one with the view, asked once for
   };
   const { report: text, files } = compile(
     {
-      spec: { ...spec, folder: "" },
+      spec,
       graph: drawn.graph,
       paths,
       rules: [],
