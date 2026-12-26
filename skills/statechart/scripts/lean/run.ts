@@ -224,6 +224,7 @@ async function resolveToolchain(input: {
 
   const platform = platformKeyOf({ platform: process.platform, arch: process.arch });
   const toolSpec = platform ? miseLeanTool({ version: wanted, platform }) : undefined;
+  let problem: string | undefined;
   if (toolSpec) {
     const miseEnv = { ...process.env, MISE_CEILING_PATHS: input.pkgDir };
     let where = await runChild({
@@ -241,7 +242,9 @@ async function resolveToolchain(input: {
         env: miseEnv,
         signal: input.signal,
       });
-      if (installed.status === 0) {
+      if (installed.status !== 0) {
+        problem = `mise install failed: ${installed.error?.message ?? installed.stderr.trim()}`;
+      } else {
         where = await runChild({
           file: "mise",
           args: ["where", toolSpec],
@@ -282,6 +285,7 @@ async function resolveToolchain(input: {
   throw new Error(
     [
       `Cannot find Lean ${wanted}.`,
+      ...(problem ? [problem] : []),
       "Install elan (https://github.com/leanprover/elan) or set LEAN_SYSROOT.",
     ].join("\n"),
   );

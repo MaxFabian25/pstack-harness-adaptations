@@ -204,6 +204,9 @@ test("clipLine and summarizeDoc truncate on word or clause boundaries without mi
   assert.equal(clipped.includes("old…"), false);
   assert.ok(clipped.length <= 40);
 
+  const abbreviated = "Scores agree, e.g. red and blue both score one. Then more.";
+  assert.equal(summarizeDoc(abbreviated), "Scores agree, e.g. red and blue both score one.");
+
   const astral = "𝕏".repeat(20);
   const clippedAstral = clipLine(astral, 10);
   assert.equal(Array.from(clippedAstral).length, 10);
@@ -221,6 +224,7 @@ test("standard case tags translate to plain English and strip repeated parent pr
   assert.equal(humanCaseTag("cons"), "Non-empty list");
   assert.equal(humanCaseTag("true"), "When true");
   assert.equal(humanCaseTag("false"), "When false");
+  assert.equal(humanCaseTag("constructor.toString"), "constructor / toString");
 
   assert.equal(stripCasePrefix({ rawTag: "mp.inl", ancestorTags: ["mp"] }), "inl");
   assert.equal(

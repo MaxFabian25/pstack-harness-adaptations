@@ -121,6 +121,7 @@ function invokedLemmas(input: {
     input.graph.lemmas.get(input.graph.target)?.decl.userName ?? input.graph.target;
   const dot = targetUser.indexOf(".");
   const prefix = dot === -1 ? "" : targetUser.slice(0, dot + 1);
+  const userNames = new Set([...input.graph.lemmas.values()].map((l) => l.decl.userName));
   const collectFromSteps = (steps: readonly StepId[]): Set<string> => {
     const found = new Set<string>();
     for (const sid of steps) {
@@ -132,8 +133,8 @@ function invokedLemmas(input: {
         const lemma = input.graph.lemmas.get(name);
         if (!lemma) continue;
         const u = lemma.decl.userName;
-        const display = prefix && u.startsWith(prefix) ? u.slice(prefix.length) : u;
-        found.add(display);
+        const short = prefix && u.startsWith(prefix) ? u.slice(prefix.length) : u;
+        found.add(userNames.has(short) ? u : short);
       }
     }
     return found;
@@ -145,6 +146,11 @@ function invokedLemmas(input: {
   }
   return [...collectFromSteps(input.block.steps)].sort(byText);
 }
+
+const caseTags = (tags: readonly string[], ancestorTags: readonly string[]): string =>
+  [...new Set(tags.map((rawTag) => humanCaseTag(stripCasePrefix({ rawTag, ancestorTags }))))].join(
+    ", ",
+  );
 
 function restsOnBadge(kinds: ReadonlySet<DoubtKind> | undefined): string {
   if (!kinds || kinds.size === 0) return "Depends on unproven gap";
@@ -301,9 +307,7 @@ export function buildProofChart(input: {
         if (badge !== undefined) lines.push(badge);
       } else if (tactics) {
         if (block.times > 1) {
-          const foldedTags = block.tags
-            .map((t) => humanCaseTag(stripCasePrefix({ rawTag: t, ancestorTags: ancestorRawTags })))
-            .join(", ");
+          const foldedTags = caseTags(block.tags, ancestorRawTags);
           lines.push(
             clipLine(`×${block.times}${foldedTags ? ` (${foldedTags})` : ""}`, LINE_WIDTH),
           );
@@ -333,9 +337,7 @@ export function buildProofChart(input: {
         if (lines.length === 0) lines.push("Goal");
       } else {
         if (block.times > 1) {
-          const foldedTags = block.tags
-            .map((t) => humanCaseTag(stripCasePrefix({ rawTag: t, ancestorTags: ancestorRawTags })))
-            .join(", ");
+          const foldedTags = caseTags(block.tags, ancestorRawTags);
           lines.push(
             clipLine(`×${block.times}${foldedTags ? ` (${foldedTags})` : ""}`, LINE_WIDTH),
           );
@@ -424,14 +426,14 @@ export function buildProofChart(input: {
           return custom ?? humanCaseTag(stripped);
         });
         const hasCustom = view?.caseLabel !== undefined;
-        edgeLabel = clipLine(rendered.join(", "), hasCustom ? 64 : 36);
+        edgeLabel = clipLine([...new Set(rendered)].join(", "), hasCustom ? 64 : 36);
       }
       const thick = hasSubtreeMark(block) || block.errorLabel !== undefined;
       edges.push({ from: parentId, to: id, label: edgeLabel, dotted: false, thick });
     }
 
-    const nextAncestors =
-      rawPrimaryTag !== undefined ? [...ancestorRawTags, rawPrimaryTag] : ancestorRawTags;
+    // A folded branch has the tags of all its copies. The primary one goes last, as parentTag.
+    const nextAncestors = [...ancestorRawTags, ...block.tags.toReversed()];
     const nextAncestorTainted =
       ancestorTainted || block.marks.size > 0 || block.errorLabel !== undefined;
     for (const [ci, child] of block.into.entries()) {

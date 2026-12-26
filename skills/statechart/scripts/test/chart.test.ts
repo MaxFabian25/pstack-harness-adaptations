@@ -975,6 +975,27 @@ test("labels write the space between direction and LR, RL, TB, or BT as #32;", (
   assert.match(chart, /^ {2}s\d+ --> s\d+: back direction#32;rl$/m);
 });
 
+test("a state value may hold a word that a view's label may not", () => {
+  const graph = graphOf([["s0", { x: "undefined" }, true]], []);
+  assert.match(draw(graph, {}).chart, /undefined/);
+  assert.throws(() => draw(graph, { state: (v) => String(v.x) }), /Return a string/);
+});
+
+test("a view may return its regions in another order for each state", () => {
+  const graph = graphOf(
+    [
+      ["s0", { x: 0 }, true],
+      ["s1", { x: 1 }],
+    ],
+    [["s0", "s1", "Go"]],
+  );
+  const same = draw(graph, { state: (v) => ({ A: `a${v.x}`, B: "b" }) });
+  const swapped = draw(graph, {
+    state: (v) => (v.x === 0 ? { A: "a0", B: "b" } : { B: "b", A: "a1" }),
+  });
+  assert.deepEqual(swapped, same);
+});
+
 test("a view that cannot give a chart says what to change", () => {
   const graph = graphOf(
     [

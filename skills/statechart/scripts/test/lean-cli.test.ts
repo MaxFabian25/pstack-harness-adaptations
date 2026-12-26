@@ -125,6 +125,14 @@ test("lean CLI rejects bad arguments, TLA-only flags, and unsupported lean-toolc
     assert.equal(tlaWithTactics.status, 2);
     assert.match(tlaWithTactics.stderr, /--tactics applies only to Lean files\./);
 
+    const emptyOut = runCli({
+      args: [leanPath, "main", "--out", ""],
+      cwd: tmp,
+      env: { STATECHART_LEAN_REPLAY: path.join(corpus, "Clean") },
+    });
+    assert.equal(emptyOut.status, 2);
+    assert.match(emptyOut.stderr, /--out needs the name of a folder\./);
+
     const missing = runCli({ args: [path.join(tmp, "Nope.lean"), "t"] });
     assert.equal(missing.status, 2);
     assert.match(missing.stderr, /Cannot find Lean file/);
@@ -248,6 +256,29 @@ test("LEAN_SYSROOT rejects mismatched Lean versions before running Extract.lean"
     assert.equal(r.status, 2);
     assert.match(r.stderr, /is Lean v4\.32\.2, but statechart requires v4\.34\.1/);
     assert.equal(fs.existsSync(path.join(tmp, "out")), false);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("a failed Lean install is reported with its reason", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "statechart-lean-mise-"));
+  try {
+    const leanPath = path.join(tmp, "Test.lean");
+    fs.writeFileSync(leanPath, "theorem main : True := trivial\n");
+    const bin = path.join(tmp, "bin");
+    fs.mkdirSync(bin);
+    fs.writeFileSync(
+      path.join(bin, "mise"),
+      '#!/bin/sh\n[ "$1" = install ] && echo "checksum mismatch" >&2\nexit 1\n',
+      { mode: 0o755 },
+    );
+    const r = runCli({
+      args: [leanPath, "main", "--out", path.join(tmp, "out")],
+      env: { PATH: bin, LEAN_SYSROOT: "" },
+    });
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, /Cannot find Lean v4[\s\S]*mise install failed: checksum mismatch/);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
