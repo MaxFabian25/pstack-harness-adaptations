@@ -38,7 +38,7 @@ A role is a named seat such as `bug-fix` or `interrogate reviewers`. Resolve eac
 
 ### Configuration
 
-`/setup-pstack` writes `~/.config/pstack/models.md`. Read it when a skill names a role. It has one section per harness (`## claude-code`, `## codex`, and optionally `## opencode` or `## antigravity`), and one line per role, for example `bug-fix: opus@xhigh`. Use the section for the harness you run in. A missing file, section, or line means the default below. If the user's own rules forbid the model a role resolves to, run the role on a model they allow. Never skip the step over its model.
+`/setup-pstack` writes `~/.config/pstack/models.md`. Read it when a skill names a role. It has one section per harness (`## claude-code`, `## codex`, and optionally `## opencode` or `## antigravity`), and one line per role, for example `bug-fix: opus@high`. Use the section for the harness you run in. A missing file, section, or line means the default below. If the user's own rules forbid the model a role resolves to, run the role on a model they allow. Never skip the step over its model.
 
 Each value is `<model>@<effort>` or a comma list of them for a panel role. The effort ladder is `max` > `xhigh` > `high` > `medium` > `low`.
 
@@ -50,11 +50,11 @@ Each value is `<model>@<effort>` or a comma list of them for a panel role. The e
 
 | Role | Claude Code | Codex | What it runs |
 |---|---|---|---|
-| `feature, refactoring` | `opus@xhigh` | `inherit-parent@xhigh` | The code-writing subagent of poteto-mode's Feature and Refactoring playbooks |
-| `bug-fix` | `opus@xhigh` | `inherit-parent@xhigh` | The code-writing subagent of the Bug fix playbook |
-| `perf-issue` | `opus@xhigh` | `inherit-parent@xhigh` | The subagent that implements a fix in the Perf issue playbook |
-| `hillclimb` | `opus@xhigh` | `inherit-parent@xhigh` | One subagent per attempt in the Hillclimb loop, often several in parallel |
-| `judgment and prose` | `opus@xhigh` | `inherit-parent@xhigh` | poteto-mode subagents that write prose or make a judgment call |
+| `feature, refactoring` | `opus@high` | `inherit-parent@xhigh` | The code-writing subagent of poteto-mode's Feature and Refactoring playbooks |
+| `bug-fix` | `opus@high` | `inherit-parent@xhigh` | The code-writing subagent of the Bug fix playbook |
+| `perf-issue` | `opus@high` | `inherit-parent@xhigh` | The subagent that implements a fix in the Perf issue playbook |
+| `hillclimb` | `opus@high` | `inherit-parent@xhigh` | One subagent per attempt in the Hillclimb loop, often several in parallel |
+| `judgment and prose` | `opus@high` | `inherit-parent@xhigh` | poteto-mode subagents that write prose or make a judgment call |
 | `recall readers` | `haiku@medium` | `inherit-parent@medium` | `recall`'s parallel transcript readers, which search and summarize |
 | `arena runners` | `fable@high, opus@high, codex:gpt-6.1-sol@high` | `inherit-parent@high, claude:fable@high, claude:opus@high` | One `arena` candidate per entry, all given the same task |
 | `arena cross-judge pool` | `opus@high, codex:gpt-6.1-sol@high` | `inherit-parent@high, claude:opus@high` | `arena`'s one judge: the first entry from a vendor other than the parent's |
@@ -67,7 +67,7 @@ A role with no row here is retired. `/setup-pstack` drops its line, and no skill
 
 The code and judgment roles map to Opus in Claude Code. Panel roles mix families through the other harness's CLI, so "two models agree" still means two model families agree. Fable is its own family, and Fable and the other Claude models are one vendor, as the **arena** skill's Phases A and C say. A single judge comes from a vendor other than the parent's, so the cross-judge pool and trail review list no Fable entry, because Fable could judge only where the Opus entry also could.
 
-**Fable outside a panel.** Outside the `arena runners` and `interrogate reviewers` panels, a role runs on Fable only when the user named Fable for this task, or when two Opus `xhigh` runs of the same brief failed its check. In Codex, read the second condition as two runs of the same brief on the role's own model. Say which. Difficulty alone never qualifies. The `fable escalation` line only sets the model and effort of a run that one of these two conditions already allows: in Claude Code an `Agent` call with `model: "fable"`, in Codex a `claude:fable@<effort>` cross-harness seat. A line in `models.md` that names Fable for any other role counts as the user naming it for that role.
+**Fable outside a panel.** Outside the `arena runners` and `interrogate reviewers` panels, a role runs on Fable only when the user named Fable for this task, or when two Opus `high` runs of the same brief failed its check. In Codex, read the second condition as two runs of the same brief on the role's own model. Say which. Difficulty alone never qualifies. The `fable escalation` line only sets the model and effort of a run that one of these two conditions already allows: in Claude Code an `Agent` call with `model: "fable"`, in Codex a `claude:fable@<effort>` cross-harness seat. A line in `models.md` that names Fable for any other role counts as the user naming it for that role.
 
 A skill's own text may still describe a role by its old meaning ("the fast code model", "the strongest judgment model"), or by a Cursor default slug such as `claude-opus-5-5-xhigh-fast`. Those phrases name the role, and this table names the model.
 
@@ -134,9 +134,9 @@ Cursor's `-fast` model variants, which its defaults use for every Opus role, hav
 
 ### Budget
 
-`/setup-pstack` stores a `# budget:` line. `large` keeps each default's effort, `unlimited` raises it one step, `medium` lowers it one step, and `small` lowers it two, so the `xhigh` defaults land on `max`, `xhigh`, `high`, and `medium`. Its step 3(b) says which roles a preset changes. A model that cannot run at that effort uses its highest effort below it.
+`/setup-pstack` stores a `# budget:` line. `large` keeps each default's effort, `unlimited` raises it one step, `medium` lowers it one step, and `small` lowers it two, so from `unlimited` down to `small` the `high` defaults, every Opus default among them, land on `xhigh`, `high`, `medium`, and `low`, and Codex's `xhigh` defaults land on `max`, `xhigh`, `high`, and `medium`. Its step 3(b) says which roles a preset changes. A model that cannot run at that effort uses its highest effort below it.
 
-No default runs above `xhigh`. Cursor's `pstack-models.mdc` rule also caps every role at `xhigh` and has no `unlimited` budget. That cap belongs to Cursor's rule. In Claude Code and Codex, the value in `models.md` wins, `max` included, and `unlimited` stays a preset.
+No Opus default runs above `high`, and no other default above `xhigh`. Cursor's `pstack-models.mdc` rule also caps every role at `xhigh` and has no `unlimited` budget. That cap belongs to Cursor's rule. In Claude Code and Codex, the value in `models.md` wins, `max` included, and `unlimited` stays a preset.
 
 ## Cloud and isolated work
 
