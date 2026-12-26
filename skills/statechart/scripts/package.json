@@ -6,7 +6,7 @@
     "test": "vp test run"
   },
   "devDependencies": {
-    "fast-check": "4.5.3",
+    "fast-check": "5.0.1",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
     "vite-plus": "1.11.1",
     "vitest": "5.1.2"
