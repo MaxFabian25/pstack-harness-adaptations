@@ -18,7 +18,9 @@ import {
   hasSubtreeMark,
   humanCaseTag,
   type Hyp,
+  hypSig,
   isSyntheticNativeAx,
+  isTypeBinder,
   type LemmaGraph,
   LINE_WIDTH,
   type Script,
@@ -27,14 +29,6 @@ import {
   type StepId,
   stripCasePrefix,
 } from "../ir.ts";
-
-const hypSig = (h: Hyp): string => (h.value !== undefined ? `${h.type} := ${h.value}` : h.type);
-
-const isTypeBinder = (h: Hyp): boolean =>
-  h.type === "Type" ||
-  h.type.startsWith("Type ") ||
-  h.type === "Sort" ||
-  h.type.startsWith("Sort ");
 
 const hypLine = (prefix: string, h: Hyp): string => {
   const raw =
@@ -159,7 +153,6 @@ function restsOnBadge(kinds: ReadonlySet<DoubtKind> | undefined): string {
   if (kinds.has("error")) parts.push("failing step");
   if (kinds.has("axiom")) parts.push("custom axiom");
   if (kinds.has("native")) parts.push("native_decide");
-  if (parts.length === 0) return "Depends on unproven gap";
   return `Depends on ${parts.join(" / ")}`;
 }
 

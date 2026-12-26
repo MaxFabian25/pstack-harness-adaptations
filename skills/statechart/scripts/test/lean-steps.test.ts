@@ -19,7 +19,7 @@ import { checkTree } from "../lean/passes/check.ts";
 import { contract } from "../lean/passes/contract.ts";
 import { foldSiblings } from "../lean/passes/fold.ts";
 import { inlineBlocks } from "../lean/passes/inline.ts";
-import { markBlocks } from "../lean/passes/mark.ts";
+import { analyzeProofMarks } from "../lean/passes/mark.ts";
 import { analyzeTrust } from "../lean/passes/trust.ts";
 import { compileLean } from "../lean/pipeline.ts";
 
@@ -147,7 +147,7 @@ test("inline folds clean 1-step spawned sub-proofs and refuses marked sub-proofs
   const graph = contract(factsClean);
   const trust = analyzeTrust(graph);
   const tree = attribute(cleanScript);
-  const marked = markBlocks({
+  const { roots: marked } = analyzeProofMarks({
     roots: buildBlocks(tree),
     script: cleanScript,
     tree,
@@ -181,7 +181,7 @@ test("inline folds clean 1-step spawned sub-proofs and refuses marked sub-proofs
     outside: [{ name: "sorryAx", kind: "axiom", home: "Init.Prelude", axioms: ["sorryAx"] }],
   });
   const treeS = attribute(sorryScript);
-  const markedS = markBlocks({
+  const { roots: markedS } = analyzeProofMarks({
     roots: buildBlocks(treeS),
     script: sorryScript,
     tree: treeS,
@@ -305,13 +305,13 @@ test("fold keeps 2 distinct-goal branches separate, folds 3+ distinct-goal branc
   });
   const tree2 = attribute(twoDistinct);
   const folded2 = foldSiblings({
-    roots: markBlocks({
+    roots: analyzeProofMarks({
       roots: buildBlocks(tree2),
       script: twoDistinct,
       tree: tree2,
       facts: facts2,
       trust: analyzeTrust(contract(facts2)),
-    }),
+    }).roots,
     script: twoDistinct,
   });
   assert.equal(folded2[0].block.into.length, 3);
@@ -451,7 +451,7 @@ test("budgetBlocks summarizes largest clean subtrees and preserves all marked bl
 
   const graph = contract(facts);
   const tree = attribute(script);
-  const marked = markBlocks({
+  const { roots: marked } = analyzeProofMarks({
     roots: buildBlocks(tree),
     script,
     tree,

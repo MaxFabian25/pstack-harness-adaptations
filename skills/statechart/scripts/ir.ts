@@ -122,7 +122,7 @@ export type Property = Verdict & { bug: Lasso | undefined; initialOnly: boolean 
 export type Stop = { status: number | null; message: string };
 
 export type CheckResult = {
-  spec: Spec & { folder: string };
+  spec: Spec;
   graph: Graph;
   paths: Bug[] | undefined;
   rules: Verdict[];

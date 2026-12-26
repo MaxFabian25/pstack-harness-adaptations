@@ -12,6 +12,16 @@ import { check, messageOf } from "./run.ts";
 
 const [mode, stage, ...rest] = process.argv.slice(2);
 
+function write(file: string, parts: Iterable<string | Uint8Array>) {
+  const fd = fs.openSync(file, "wx");
+  try {
+    for (const part of parts) fs.writeSync(fd, typeof part === "string" ? Buffer.from(part) : part);
+    fs.writeSync(fd, "\n");
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
 try {
   const draft = path.join(stage, "draft");
   let exit: number;
@@ -26,15 +36,7 @@ try {
     const compiled = compileLean(facts, { view, tactics: tacticsFlag === "1" });
     exit = compiled.exit;
     fs.mkdirSync(draft);
-    for (const [name, content] of compiled.files) {
-      const fd = fs.openSync(path.join(draft, name), "wx");
-      try {
-        fs.writeSync(fd, Buffer.from(content));
-        fs.writeSync(fd, "\n");
-      } finally {
-        fs.closeSync(fd);
-      }
-    }
+    for (const [name, content] of compiled.files) write(path.join(draft, name), [content]);
   } else {
     const [specFile, configFile, viewFile] = rest;
     const view = checkView(
@@ -44,16 +46,7 @@ try {
     const compiled = compile(await check(specFile, configFile), view);
     exit = compiled.exit;
     fs.mkdirSync(draft);
-    for (const [name, parts] of compiled.files) {
-      const fd = fs.openSync(path.join(draft, name), "wx");
-      try {
-        for (const part of parts)
-          fs.writeSync(fd, typeof part === "string" ? Buffer.from(part) : part);
-        fs.writeSync(fd, "\n");
-      } finally {
-        fs.closeSync(fd);
-      }
-    }
+    for (const [name, parts] of compiled.files) write(path.join(draft, name), parts);
   }
 
   fs.renameSync(draft, path.join(stage, "done"));

@@ -2,17 +2,13 @@ import {
   type Bug,
   CHART_STATES,
   type Chart,
-  type Graph,
+  type CheckResult,
   hasSection,
   list,
   must,
-  type Property,
   RERUN_STATES,
   ruleKey,
-  type Spec,
-  type Stop,
   type Story,
-  type Verdict,
 } from "../ir.ts";
 
 const stepsOf = (story: Story) => {
@@ -48,16 +44,7 @@ export function report(
     stop,
     drawing,
     states,
-  }: {
-    spec: Spec;
-    graph: Graph;
-    paths: Bug[] | undefined;
-    rules: Verdict[];
-    properties: Property[];
-    stop: Stop | undefined;
-    drawing: { status: number | null } | undefined;
-    states: { distinct: number; initial: number; complete: boolean; cut: boolean };
-  },
+  }: Omit<CheckResult, "exit" | "messages">,
   found: Bug[],
   chart: Chart | undefined,
   stories: Map<Bug, Story>,

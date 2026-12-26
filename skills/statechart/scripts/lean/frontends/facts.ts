@@ -19,8 +19,6 @@ import {
   type Step,
 } from "../ir.ts";
 
-const KIND_SET: ReadonlySet<string> = new Set(DECL_KINDS);
-
 type RawRecord = { [key: string]: unknown };
 
 const fail = (where: string, expected: string): never => {
@@ -58,7 +56,6 @@ const intArr = (v: unknown, where: string): number[] =>
 
 const declKind = (v: unknown, where: string): DeclKind => {
   const s = str(v, where);
-  if (!KIND_SET.has(s)) fail(where, `one of ${DECL_KINDS.join(", ")}`);
   switch (s) {
     case "theorem":
     case "axiom":

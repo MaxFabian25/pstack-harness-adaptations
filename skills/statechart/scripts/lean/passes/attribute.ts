@@ -113,13 +113,6 @@ export function attribute(script: Script): ProofTree {
               opens.push(c);
             }
           }
-        } else if (mine.length === 1) {
-          for (const c of pool) {
-            if (!claimed.has(c) && c !== g) {
-              claimed.add(c);
-              opens.push(c);
-            }
-          }
         }
         opensByGoal.set(g, opens);
       }
@@ -128,11 +121,7 @@ export function attribute(script: Script): ProofTree {
       if (unclaimed.length > 0) {
         const owner = mine[0];
         const list = opensByGoal.get(owner) ?? [];
-        for (const c of unclaimed) {
-          if (c === owner) continue;
-          claimed.add(c);
-          list.push(c);
-        }
+        list.push(...unclaimed);
         opensByGoal.set(owner, list);
         if (reachMap.size > 0 && mine.length > 1) {
           notes.push(

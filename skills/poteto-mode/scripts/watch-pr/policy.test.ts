@@ -79,7 +79,6 @@ describe("readiness truth table", () => {
       reader,
       context: context(1),
       pendingHistory: "include",
-      allowDraft: false,
     });
     expect(snapshot.kind).toBe("open");
     if (snapshot.kind !== "open") throw new Error("expected open snapshot");
@@ -100,7 +99,6 @@ describe("snapshot query planning", () => {
       reader,
       context: context(2),
       pendingHistory: "omit",
-      allowDraft: false,
     });
     expect(snapshot.kind).toBe("open");
     if (snapshot.kind !== "open") throw new Error("expected open snapshot");
@@ -118,7 +116,6 @@ describe("snapshot query planning", () => {
       reader: settled,
       context: context(3),
       pendingHistory: "omit",
-      allowDraft: false,
     });
     expect(settled.calls).toContain("commitRollups");
 
@@ -129,7 +126,6 @@ describe("snapshot query planning", () => {
       reader: failed,
       context: context(4),
       pendingHistory: "omit",
-      allowDraft: false,
     });
     expect(failed.calls).toContain("commitRollups");
   });
@@ -144,7 +140,6 @@ describe("snapshot query planning", () => {
           reader,
           context: context(5),
           pendingHistory: "include",
-          allowDraft: false,
         })
       ).kind
     ).toBe("merged");
@@ -160,13 +155,11 @@ it("scans stacks tier-major so an upstack conflict outranks frontier CI", async 
     }),
     context: context(10),
     pendingHistory: "omit",
-    allowDraft: false,
   });
   const upstack = await readSnapshot({
     reader: fakeReader({ facts: { mergeable: "CONFLICTING" } }),
     context: context(11),
     pendingHistory: "omit",
-    allowDraft: false,
   });
   const decision = selectTierMajorStackDecision([frontier, upstack]);
   expect(decision).toMatchObject({
@@ -180,7 +173,6 @@ it("attributes a stack wait to the PR whose checks are pending, not the bottom",
     reader: fakeReader(),
     context: context(20),
     pendingHistory: "omit",
-    allowDraft: false,
   });
   const pendingUpstack = await readSnapshot({
     reader: fakeReader({
@@ -188,7 +180,6 @@ it("attributes a stack wait to the PR whose checks are pending, not the bottom",
     }),
     context: context(21),
     pendingHistory: "omit",
-    allowDraft: false,
   });
   const decision = selectTierMajorStackDecision([readyBottom, pendingUpstack]);
   expect(decision).toMatchObject({
@@ -206,7 +197,6 @@ it("waits on a draft while checks are pending, then reports the draft gate", asy
     }),
     context: context(12),
     pendingHistory: "omit",
-    allowDraft: false,
   });
   expect(classifyPr(pending).kind).toBe("waiting");
 
@@ -214,7 +204,6 @@ it("waits on a draft while checks are pending, then reports the draft gate", asy
     reader: fakeReader({ facts: { isDraft: true } }),
     context: context(12),
     pendingHistory: "omit",
-    allowDraft: false,
   });
   expect(classifyPr(settled)).toMatchObject({
     kind: "blocker",
@@ -228,7 +217,6 @@ describe("queued-stack cadence", () => {
       reader: fakeReader(),
       context: pr,
       pendingHistory: "omit",
-      allowDraft: false,
     });
   }
 

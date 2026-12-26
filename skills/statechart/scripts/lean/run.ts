@@ -24,21 +24,10 @@ type RunChildInput = {
   args: string[];
   cwd: string;
   env: NodeJS.ProcessEnv;
-  signal: AbortSignal | undefined;
 };
 
 function runChild(input: RunChildInput): Promise<SpawnResult> {
   return new Promise<SpawnResult>((resolve) => {
-    if (input.signal?.aborted) {
-      resolve({
-        status: null,
-        signal: "SIGTERM",
-        stdout: "",
-        stderr: "",
-        error: new Error("aborted"),
-      });
-      return;
-    }
     let child: ChildProcess;
     try {
       child = spawn(input.file, input.args, {
@@ -68,17 +57,9 @@ function runChild(input: RunChildInput): Promise<SpawnResult> {
     let error: Error | undefined;
     let settled = false;
 
-    const onAbort = () => {
-      try {
-        child.kill("SIGKILL");
-      } catch {}
-    };
-    input.signal?.addEventListener("abort", onAbort, { once: true });
-
     const finish = (status: number | null, signal: NodeJS.Signals | null) => {
       if (settled) return;
       settled = true;
-      input.signal?.removeEventListener("abort", onAbort);
       resolve({
         status,
         signal,
@@ -148,14 +129,12 @@ async function verifyLeanVersion(input: {
   cwd: string;
   wanted: string;
   source: string;
-  signal: AbortSignal | undefined;
 }): Promise<void> {
   const probe = await runChild({
     file: input.lean,
     args: ["--version"],
     cwd: input.cwd,
     env: input.env,
-    signal: input.signal,
   });
   if (probe.status !== 0 || probe.error) {
     throw new Error(
@@ -173,7 +152,6 @@ async function verifyLeanVersion(input: {
 async function resolveToolchain(input: {
   pkgDir: string;
   pinnedVersion: string | undefined;
-  signal: AbortSignal | undefined;
 }): Promise<Toolchain> {
   const wanted = input.pinnedVersion ? assertSupportedLean(input.pinnedVersion) : SUPPORTED_LEAN;
   const sysroot = process.env.LEAN_SYSROOT;
@@ -191,7 +169,6 @@ async function resolveToolchain(input: {
       cwd: input.pkgDir,
       wanted,
       source: `LEAN_SYSROOT=${sysroot}`,
-      signal: input.signal,
     });
     return { lean, lake, env };
   }
@@ -201,7 +178,6 @@ async function resolveToolchain(input: {
     args: ["--version"],
     cwd: input.pkgDir,
     env: process.env,
-    signal: input.signal,
   });
   if (probe.status === 0 && !probe.error) {
     const found = parseLeanVersionOutput(probe.stdout);
@@ -215,7 +191,6 @@ async function resolveToolchain(input: {
       args: ["--version"],
       cwd: input.pkgDir,
       env: process.env,
-      signal: input.signal,
     });
     if (lakeProbe.status === 0 && !lakeProbe.error) {
       return { lean: "lean", lake: "lake", env: process.env };
@@ -232,7 +207,6 @@ async function resolveToolchain(input: {
       args: ["where", toolSpec],
       cwd: input.pkgDir,
       env: miseEnv,
-      signal: input.signal,
     });
     if (where.status !== 0 && !where.error) {
       const installed = await runChild({
@@ -240,7 +214,6 @@ async function resolveToolchain(input: {
         args: ["install", toolSpec],
         cwd: input.pkgDir,
         env: miseEnv,
-        signal: input.signal,
       });
       if (installed.status !== 0) {
         problem = `mise install failed: ${installed.error?.message ?? installed.stderr.trim()}`;
@@ -250,7 +223,6 @@ async function resolveToolchain(input: {
           args: ["where", toolSpec],
           cwd: input.pkgDir,
           env: miseEnv,
-          signal: input.signal,
         });
       }
     }
@@ -274,7 +246,6 @@ async function resolveToolchain(input: {
             cwd: input.pkgDir,
             wanted,
             source: `mise toolchain ${toolSpec}`,
-            signal: input.signal,
           });
           return { lean, lake, env };
         }
@@ -303,25 +274,26 @@ function bareSetup(filePath: string): string {
   });
 }
 
-export async function extractFactsBatch(input: {
-  file: string;
-  theorems: readonly string[];
-  signal?: AbortSignal;
-}): Promise<Facts[]> {
-  if (input.theorems.length === 0) return [];
-  const absFile = path.resolve(input.file);
-  if (!fs.existsSync(absFile)) throw new Error(`Cannot find Lean file ${input.file}.`);
+function openPackage(file: string) {
+  const absFile = path.resolve(file);
+  if (!fs.existsSync(absFile)) throw new Error(`Cannot find Lean file ${file}.`);
 
   const pkg = findPackageRoot(absFile);
   const pinnedVersion = pkg.toolchainFile
     ? parseLeanToolchain(fs.readFileSync(pkg.toolchainFile, "utf8"))
     : undefined;
   if (pinnedVersion) assertSupportedLean(pinnedVersion);
+  return { absFile, pkg, pinnedVersion };
+}
 
+export async function extractFactsBatch(input: {
+  file: string;
+  theorems: readonly string[];
+}): Promise<Facts[]> {
+  const { absFile, pkg, pinnedVersion } = openPackage(input.file);
   const toolchain = await resolveToolchain({
     pkgDir: pkg.dir,
     pinnedVersion,
-    signal: input.signal,
   });
 
   let setupJson: string;
@@ -332,7 +304,6 @@ export async function extractFactsBatch(input: {
       args: ["setup-file", rel],
       cwd: pkg.dir,
       env: toolchain.env,
-      signal: input.signal,
     });
     if (setupRes.status !== 0) {
       const detail = setupRes.stderr.trim() || setupRes.stdout.trim() || setupRes.error?.message;
@@ -355,7 +326,6 @@ export async function extractFactsBatch(input: {
       args: ["--run", extractor, setupPath, outPath, relFile, ...input.theorems],
       cwd: pkg.dir,
       env: toolchain.env,
-      signal: input.signal,
     });
     if (res.status !== 0) {
       const detail = res.stderr.trim() || res.stdout.trim() || res.error?.message;
@@ -377,11 +347,7 @@ export async function extractFactsBatch(input: {
   }
 }
 
-export async function extractFacts(input: {
-  file: string;
-  theorem: string;
-  signal?: AbortSignal;
-}): Promise<Facts> {
+export async function extractFacts(input: { file: string; theorem: string }): Promise<Facts> {
   const replay = process.env.STATECHART_LEAN_REPLAY;
   if (replay) {
     const replayFile =
@@ -402,23 +368,14 @@ export async function extractFacts(input: {
     return facts;
   }
 
-  const absFile = path.resolve(input.file);
-  if (!fs.existsSync(absFile)) throw new Error(`Cannot find Lean file ${input.file}.`);
-
-  const pkg = findPackageRoot(absFile);
-  const pinnedVersion = pkg.toolchainFile
-    ? parseLeanToolchain(fs.readFileSync(pkg.toolchainFile, "utf8"))
-    : undefined;
-  if (pinnedVersion) assertSupportedLean(pinnedVersion);
-
   const customCmd = process.env.STATECHART_LEAN_EXTRACT_CMD;
   if (customCmd) {
+    const { absFile, pkg } = openPackage(input.file);
     const res = await runChild({
       file: process.execPath,
       args: [customCmd, absFile, input.theorem],
       cwd: pkg.dir,
       env: process.env,
-      signal: input.signal,
     });
     if (res.status !== 0) {
       throw new Error(res.stderr.trim() || `Extractor exited ${res.status}.`);
@@ -426,10 +383,6 @@ export async function extractFacts(input: {
     return parseFacts(res.stdout);
   }
 
-  const [facts] = await extractFactsBatch({
-    file: absFile,
-    theorems: [input.theorem],
-    signal: input.signal,
-  });
+  const [facts] = await extractFactsBatch({ file: input.file, theorems: [input.theorem] });
   return facts;
 }

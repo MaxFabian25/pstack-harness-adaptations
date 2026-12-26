@@ -4,7 +4,6 @@ import { report } from "./backends/report.ts";
 import {
   type Answers,
   type Bug,
-  type Chart,
   type CheckedView,
   type CheckResult,
   type Graph,
@@ -50,7 +49,7 @@ export function project(graph: Graph, walked: Walk, view: View, found: Bug[]) {
   loopCheck(chart, labels, walked, found);
   return {
     chart: lift(lie ? { ...chart, lie } : chart),
-    stories: storiesOf(graph, found, walked, first.labels),
+    stories: storiesOf(found, walked, first.labels),
   };
 }
 

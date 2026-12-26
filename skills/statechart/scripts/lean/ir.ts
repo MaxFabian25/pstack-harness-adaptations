@@ -343,8 +343,6 @@ export const list = (items: readonly string[], join = "and"): string =>
 
 export const isStandardAxiom = (name: string): boolean => STANDARD_SET.has(name);
 
-export const isCompilerAxiom = (name: string): boolean => COMPILER_SET.has(name);
-
 export const isNativeAxiom = (name: string): boolean =>
   COMPILER_SET.has(name) || NATIVE_AXIOM_RE.test(name);
 
@@ -352,17 +350,14 @@ export const isSyntheticNativeAx = (name: string): boolean => NATIVE_AXIOM_RE.te
 
 export const sortUnique = (items: Iterable<string>): string[] => [...new Set(items)].sort(byText);
 
-export const must = <K, V>(map: ReadonlyMap<K, V>, key: K): V => {
-  const value = map.get(key);
-  if (value === undefined) throw new Error(`Missing key ${String(key)}.`);
-  return value;
-};
+export const hypSig = (h: Hyp): string =>
+  h.value !== undefined ? `${h.type} := ${h.value}` : h.type;
 
-export const append = <K, V>(map: Map<K, V[]>, key: K, value: V): void => {
-  const listValue = map.get(key);
-  if (listValue) listValue.push(value);
-  else map.set(key, [value]);
-};
+export const isTypeBinder = (h: Hyp): boolean =>
+  h.type === "Type" ||
+  h.type.startsWith("Type ") ||
+  h.type === "Sort" ||
+  h.type.startsWith("Sort ");
 
 export const edgeKey = (edge: { from: string; to: string }): string => `${edge.from}\0${edge.to}`;
 
@@ -438,8 +433,6 @@ export const humanCaseTag = (tag: string): string =>
       Object.hasOwn(STANDARD_CASE_TAGS, segment) ? STANDARD_CASE_TAGS[segment] : segment,
     )
     .join(" / ");
-
-export const formatPlace = (at: Place | undefined): string => (at ? `${at.line}:${at.column}` : "");
 
 export const placeLeq = (a: Place, b: Place): boolean =>
   a.line < b.line || (a.line === b.line && a.column <= b.column);

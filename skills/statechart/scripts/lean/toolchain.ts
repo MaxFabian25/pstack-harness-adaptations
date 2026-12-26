@@ -3,13 +3,11 @@ import { SUPPORTED_LEAN } from "./ir.ts";
 export type PlatformKey = "darwin_aarch64" | "darwin_x86_64" | "linux_x86_64" | "linux_aarch64";
 
 export type LeanRelease = {
-  version: string;
   assets: Record<PlatformKey, { filename: string; sha256: string }>;
 };
 
 export const SUPPORTED_RELEASES: Readonly<Record<string, LeanRelease>> = {
   [SUPPORTED_LEAN]: {
-    version: SUPPORTED_LEAN,
     assets: {
       darwin_aarch64: {
         filename: "lean-4.34.1-darwin_aarch64.zip",
