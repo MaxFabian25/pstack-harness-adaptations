@@ -55,8 +55,9 @@ else
 	stat_fmt=(-f '%m %N'); fmt_day() { date -r "$1" '+%Y-%m-%d'; }
 fi
 
-# PR state by branch, fetched once as [{number, state, head}] with a lowercase
-# state. Origin when its CLI can read this repo's PRs, otherwise gh. Empty when
+# PR state by branch, fetched once as [{number, state, head, oid}] with a
+# lowercase state, where oid is the PR's last commit and only gh reports it.
+# Origin when its CLI can read this repo's PRs, otherwise gh. Empty when
 # neither can.
 prs=$(mktemp)
 if command -v origin >/dev/null 2>&1 \
@@ -64,8 +65,8 @@ if command -v origin >/dev/null 2>&1 \
 		--json number,status,headRef 2>/dev/null); then
 	printf '%s' "$raw" | jq '[.[] | {number, state: .status, head: .headRef}]' > "$prs" 2>/dev/null
 elif raw=$(gh pr list --author "@me" --state all --limit 1000 \
-	--json number,state,headRefName 2>/dev/null); then
-	printf '%s' "$raw" | jq '[.[] | {number, state: (.state | ascii_downcase), head: .headRefName}]' > "$prs" 2>/dev/null
+	--json number,state,headRefName,headRefOid 2>/dev/null); then
+	printf '%s' "$raw" | jq '[.[] | {number, state: (.state | ascii_downcase), head: .headRefName, oid: .headRefOid}]' > "$prs" 2>/dev/null
 fi
 [ -s "$prs" ] || echo "[]" > "$prs"
 
@@ -123,9 +124,15 @@ git worktree list --porcelain | sed -n 's/^worktree //p' | while read -r wt; do
 			|| remote="ahead$(git -C "$wt" rev-list --count "origin/$branch..HEAD" 2>/dev/null)"
 	else remote=no-remote; fi
 
-	pr=$([ -n "$branch" ] && jq -r --arg b "$branch" \
-		'.[] | select(.head==$b) | "#\(.number)/\(.state)"' "$prs" 2>/dev/null | head -1)
+	read -r pr pr_oid < <([ -n "$branch" ] && jq -r --arg b "$branch" \
+		'.[] | select(.head==$b) | "#\(.number)/\(.state) \(.oid // "")"' "$prs" 2>/dev/null | head -1)
 	[ -z "$pr" ] && pr="-"
+
+	# Commits made after a PR merged or closed can exist in this worktree alone.
+	kept=no
+	case "$remote" in pushed|ahead0) kept=yes ;; *)
+		[ -n "$pr_oid" ] && git merge-base --is-ancestor "$head" "$pr_oid" 2>/dev/null && kept=yes ;;
+	esac
 
 	# Most recent chat whose transcript operated in this worktree. Match path
 	# followed by "/", a quote, or an escaped quote (Codex nests tool arguments
@@ -143,7 +150,7 @@ git worktree list --porcelain | sed -n 's/^worktree //p' | while read -r wt; do
 	case "$dirty" in wip:*) bucket=hold-wip ;; *)
 		case "$pr" in */open|*/draft) bucket=hold-open-pr ;; *)
 			if [ "$recent" = yes ]; then bucket=verify-recent-chat
-			elif [ "$merged" = YES ] || [ "$pr" != "-" ]; then bucket=safe
+			elif [ "$merged" = YES ] || { [ "$pr" != "-" ] && [ "$kept" = yes ]; }; then bucket=safe
 			else bucket=review; fi ;;
 		esac ;;
 	esac
