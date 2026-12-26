@@ -3,7 +3,6 @@ import { test } from "vitest";
 import { buildProofChart } from "../lean/backends/proof-chart.ts";
 import { renderFlow } from "../lean/backends/mermaid.ts";
 import {
-  type Decl,
   type Event,
   type Facts,
   FORMAT_VERSION,
@@ -22,36 +21,7 @@ import { inlineBlocks } from "../lean/passes/inline.ts";
 import { analyzeProofMarks } from "../lean/passes/mark.ts";
 import { analyzeTrust } from "../lean/passes/trust.ts";
 import { compileLean } from "../lean/pipeline.ts";
-
-const goal = (id: number, overrides: Partial<Goal> = {}): Goal => ({
-  id,
-  tag: undefined,
-  hyps: [],
-  target: `P ${id}`,
-  final: "assigned",
-  closedBy: "proof",
-  ...overrides,
-});
-
-const step = (id: number, text: string, overrides: Partial<Step> = {}): Step => ({
-  id,
-  kind: "Lean.Parser.Tactic.tactic",
-  text,
-  span: { line: id + 1, column: 2, endLine: id + 1, endColumn: 2 + text.length },
-  names: [],
-  ...overrides,
-});
-
-const ev = (stepId: number, fields: Partial<Omit<Event, "step">> = {}): Event => ({
-  step: stepId,
-  before: [],
-  after: [],
-  assigned: [],
-  declared: [],
-  reach: [],
-  children: [],
-  ...fields,
-});
+import { ev, goal, makeDecl, step } from "./lean-facts.ts";
 
 const baseFacts = (script: Script, overrides: Partial<Facts> = {}): Facts => ({
   format: FORMAT_VERSION,
@@ -62,22 +32,7 @@ const baseFacts = (script: Script, overrides: Partial<Facts> = {}): Facts => ({
   target: "T.thm",
   targetSpan: { line: 1, column: 0, endLine: 20, endColumn: 1 },
   axioms: [],
-  decls: [
-    {
-      name: "T.thm",
-      userName: "T.thm",
-      kind: "theorem",
-      visible: true,
-      isUserDef: false,
-      module: "T",
-      line: 1,
-      doc: undefined,
-      statement: "True",
-      group: ["T.thm"],
-      uses: [],
-      sorries: [],
-    },
-  ],
+  decls: [makeDecl("T.thm", { module: "T" })],
   outside: [],
   script,
   messages: [],
@@ -216,34 +171,19 @@ test("mark recovers dropped failing no-change step as errorLabel", () => {
   const facts = baseFacts(script, {
     axioms: ["sorryAx"],
     decls: [
-      {
-        name: "T.thm",
-        userName: "T.thm",
-        kind: "theorem",
-        visible: true,
-        isUserDef: false,
+      makeDecl("T.thm", {
         module: "T",
-        line: 1,
-        doc: undefined,
         statement: "False",
-        group: ["T.thm"],
         uses: ["T.helper", "sorryAx"],
         sorries: [{ synthetic: true, at: { line: 3, column: 2 } }],
-      },
-      {
-        name: "T.helper",
-        userName: "T.helper",
-        kind: "theorem",
-        visible: true,
-        isUserDef: false,
+      }),
+      makeDecl("T.helper", {
         module: "T",
         line: 10,
-        doc: undefined,
         statement: "False",
-        group: ["T.helper"],
         uses: ["sorryAx"],
         sorries: [{ synthetic: false, at: { line: 11, column: 2 } }],
-      },
+      }),
     ],
     outside: [{ name: "sorryAx", kind: "axiom", home: "Init.Prelude", axioms: ["sorryAx"] }],
     messages: [
@@ -504,62 +444,15 @@ test("tactics mode preserves unproven badges and lemma chart styles all trust.be
   const facts = baseFacts(script, {
     axioms: ["sorryAx"],
     decls: [
-      {
-        name: "T.thm",
-        userName: "T.thm",
-        kind: "theorem",
-        visible: true,
-        isUserDef: false,
-        module: "T",
-        line: 1,
-        doc: undefined,
-        statement: "True",
-        group: ["T.thm"],
-        uses: ["T.midA", "T.midB"],
-        sorries: [],
-      },
-      {
-        name: "T.midA",
-        userName: "T.midA",
-        kind: "theorem",
-        visible: true,
-        isUserDef: false,
-        module: "T",
-        line: 2,
-        doc: undefined,
-        statement: "True",
-        group: ["T.midA"],
-        uses: ["T.gap"],
-        sorries: [],
-      },
-      {
-        name: "T.midB",
-        userName: "T.midB",
-        kind: "theorem",
-        visible: true,
-        isUserDef: false,
-        module: "T",
-        line: 3,
-        doc: undefined,
-        statement: "True",
-        group: ["T.midB"],
-        uses: ["T.gap"],
-        sorries: [],
-      },
-      {
-        name: "T.gap",
-        userName: "T.gap",
-        kind: "theorem",
-        visible: true,
-        isUserDef: false,
+      makeDecl("T.thm", { module: "T", uses: ["T.midA", "T.midB"] }),
+      makeDecl("T.midA", { module: "T", line: 2, uses: ["T.gap"] }),
+      makeDecl("T.midB", { module: "T", line: 3, uses: ["T.gap"] }),
+      makeDecl("T.gap", {
         module: "T",
         line: 4,
-        doc: undefined,
-        statement: "True",
-        group: ["T.gap"],
         uses: ["sorryAx"],
         sorries: [{ synthetic: false, at: { line: 4, column: 2 } }],
-      },
+      }),
     ],
     outside: [{ name: "sorryAx", kind: "axiom", home: "Init.Prelude", axioms: ["sorryAx"] }],
   });
@@ -643,34 +536,13 @@ test("fold preserves nested child goals in report.md and intersects lemmas on di
   const facts = baseFacts(script, {
     target: "T.nested",
     decls: [
-      {
-        name: "T.nested",
-        userName: "T.nested",
-        kind: "theorem",
-        visible: true,
-        isUserDef: false,
+      makeDecl("T.nested", {
         module: "T",
-        line: 1,
-        doc: undefined,
-        statement: "True",
-        group: ["T.nested"],
         uses: ["T.common", "T.twice", "twice", "T.onlyA", "T.onlyB", "T.onlyC"],
-        sorries: [],
-      },
-      ...["T.common", "T.twice", "twice", "T.onlyA", "T.onlyB", "T.onlyC"].map((name, i): Decl => ({
-        name,
-        userName: name,
-        kind: "theorem",
-        visible: true,
-        isUserDef: false,
-        module: "T",
-        line: i + 2,
-        doc: undefined,
-        statement: "True",
-        group: [name],
-        uses: [],
-        sorries: [],
-      })),
+      }),
+      ...["T.common", "T.twice", "twice", "T.onlyA", "T.onlyB", "T.onlyC"].map((name, i) =>
+        makeDecl(name, { module: "T", line: i + 2 }),
+      ),
     ],
   });
 

@@ -63,56 +63,63 @@ const TYPE_IMPORT =
 const typeImports = (file: string) =>
   Array.from(codeOf(file).matchAll(TYPE_IMPORT), (m) => path.join(path.dirname(file), m[1]));
 
-test("ir.ts imports nothing", () => {
-  assert.deepEqual(loads("ir.ts"), []);
-  assert.deepEqual(typeImports("ir.ts"), []);
-});
+for (const { dir, extra } of [
+  { dir: "", extra: [] },
+  { dir: "lean/", extra: ["lean/toolchain.ts"] },
+]) {
+  const [ir, passes, pipeline] = [`${dir}ir.ts`, `${dir}passes`, `${dir}pipeline.ts`];
+  const ends = [`${dir}frontends`, `${dir}backends`];
 
-test("each pass imports only ir.ts", () => {
-  const files = sources("passes");
-  assert.deepEqual(
-    files.filter((file) => !file.endsWith(".ts")),
-    [],
-  );
-  const found = loads("passes");
-  assert.ok(found.length > 0);
-  for (const [from, to] of found) assert.equal(to, "ir.ts", `${from} imports ${to}`);
-  for (const file of files)
-    for (const to of typeImports(file))
-      assert.equal(to, "ir.ts", `${file} imports types from ${to}`);
-});
+  test(`${ir} imports nothing`, () => {
+    assert.deepEqual(loads(ir), []);
+    assert.deepEqual(typeImports(ir), []);
+  });
 
-test("pipeline.ts reaches no node: module", () => {
-  assert.deepEqual(
-    loads("pipeline.ts").filter(([, to]) => to.startsWith("node:")),
-    [],
-  );
-  for (const to of typeImports("pipeline.ts"))
-    assert.equal(to, "ir.ts", `pipeline.ts imports types from ${to}`);
-});
+  test(`each pass in ${passes} imports only ${ir}`, () => {
+    const files = sources(passes);
+    assert.deepEqual(
+      files.filter((file) => !file.endsWith(".ts")),
+      [],
+    );
+    const found = loads(passes);
+    assert.ok(found.length > 0);
+    for (const [from, to] of found) assert.equal(to, ir, `${from} imports ${to}`);
+    for (const file of files)
+      for (const to of typeImports(file)) assert.equal(to, ir, `${file} imports types from ${to}`);
+  });
 
-test("ir.ts, the passes, pipeline.ts, the frontends, the backends, and every file they load are .ts files that name no listed runtime global and call no import()", () => {
-  const targets = ["ir.ts", "passes", "pipeline.ts", "frontends", "backends"];
-  const reached = loads(...targets).flatMap(([, to]) => (to.startsWith("node:") ? [] : [to]));
-  const files = [...new Set([...targets.flatMap(sources), ...reached])];
-  assert.deepEqual(
-    files.filter((file) => !file.endsWith(".ts")),
-    [],
-  );
-  for (const file of files) assert.deepEqual(codeOf(file).match(RUNTIME), null, file);
-});
+  test(`${pipeline} reaches no node: module`, () => {
+    assert.deepEqual(
+      loads(pipeline).filter(([, to]) => to.startsWith("node:")),
+      [],
+    );
+    for (const to of typeImports(pipeline))
+      assert.equal(to, ir, `${pipeline} imports types from ${to}`);
+  });
 
-test("no frontend or backend loads a node: module when imported, even through another file", () => {
-  for (const folder of ["frontends", "backends"]) {
-    const files = fs
-      .readdirSync(path.join(scripts, folder), { encoding: "utf8", recursive: true })
-      .filter((f) => f.endsWith(".ts"));
-    assert.ok(files.length > 0, folder);
-    for (const f of files)
-      for (const [, to] of loads(path.join(folder, f)))
-        assert.ok(!to.startsWith("node:"), `${folder}/${f} reaches ${to}`);
-  }
-});
+  const targets = [ir, ...extra, passes, pipeline, ...ends];
+  test(`${targets.join(", ")}, and every file they load are .ts files that name no listed runtime global and call no import()`, () => {
+    const reached = loads(...targets).flatMap(([, to]) => (to.startsWith("node:") ? [] : [to]));
+    const files = [...new Set([...targets.flatMap(sources), ...reached])];
+    assert.deepEqual(
+      files.filter((file) => !file.endsWith(".ts")),
+      [],
+    );
+    for (const file of files) assert.deepEqual(codeOf(file).match(RUNTIME), null, file);
+  });
+
+  test(`no file in ${ends.join(" or ")} loads a node: module when imported, even through another file`, () => {
+    for (const folder of ends) {
+      const files = fs
+        .readdirSync(path.join(scripts, folder), { encoding: "utf8", recursive: true })
+        .filter((f) => f.endsWith(".ts"));
+      assert.ok(files.length > 0, folder);
+      for (const f of files)
+        for (const [, to] of loads(path.join(folder, f)))
+          assert.ok(!to.startsWith("node:"), `${folder}/${f} reaches ${to}`);
+    }
+  });
+}
 
 const small: Rule = { kind: "invariant", name: "Small" };
 
@@ -254,63 +261,5 @@ test("a run that does not check for deadlock never names CHECK_DEADLOCK", () => 
   for (const result of [invariant, twoStates([], "NoDeadlock")]) {
     result.rules = holding(result.spec);
     assert.doesNotMatch(compile(result, noView).report, /CHECK_DEADLOCK/);
-  }
-});
-
-test("lean/ir.ts imports nothing", () => {
-  assert.deepEqual(loads("lean/ir.ts"), []);
-  assert.deepEqual(typeImports("lean/ir.ts"), []);
-});
-
-test("each lean pass imports only lean/ir.ts", () => {
-  const files = sources("lean/passes");
-  assert.deepEqual(
-    files.filter((file) => !file.endsWith(".ts")),
-    [],
-  );
-  const found = loads("lean/passes");
-  assert.ok(found.length > 0);
-  for (const [from, to] of found) assert.equal(to, "lean/ir.ts", `${from} imports ${to}`);
-  for (const file of files)
-    for (const to of typeImports(file))
-      assert.equal(to, "lean/ir.ts", `${file} imports types from ${to}`);
-});
-
-test("lean/pipeline.ts reaches no node: module", () => {
-  assert.deepEqual(
-    loads("lean/pipeline.ts").filter(([, to]) => to.startsWith("node:")),
-    [],
-  );
-  for (const to of typeImports("lean/pipeline.ts"))
-    assert.equal(to, "lean/ir.ts", `lean/pipeline.ts imports types from ${to}`);
-});
-
-test("lean pure modules name no listed runtime global and call no import()", () => {
-  const targets = [
-    "lean/ir.ts",
-    "lean/toolchain.ts",
-    "lean/passes",
-    "lean/pipeline.ts",
-    "lean/frontends",
-    "lean/backends",
-  ];
-  const reached = loads(...targets).flatMap(([, to]) => (to.startsWith("node:") ? [] : [to]));
-  const files = [...new Set([...targets.flatMap(sources), ...reached])];
-  assert.deepEqual(
-    files.filter((file) => !file.endsWith(".ts")),
-    [],
-  );
-  for (const file of files) assert.deepEqual(codeOf(file).match(RUNTIME), null, file);
-});
-
-test("no lean frontend or backend loads a node: module when imported", () => {
-  for (const folder of ["lean/frontends", "lean/backends"]) {
-    const files = fs
-      .readdirSync(path.join(scripts, folder), { encoding: "utf8", recursive: true })
-      .filter((f) => f.endsWith(".ts"));
-    assert.ok(files.length > 0, folder);
-    for (const f of files)
-      for (const [, to] of loads(path.join(folder, f)))
-        assert.ok(!to.startsWith("node:"), `${folder}/${f} reaches ${to}`);
   }
 });

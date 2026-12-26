@@ -4,35 +4,7 @@ import fc from "fast-check";
 import type { Event, Goal, Script, Step } from "../lean/ir.ts";
 import { attribute } from "../lean/passes/attribute.ts";
 import { checkTree } from "../lean/passes/check.ts";
-
-const goal = (id: number, overrides: Partial<Goal> = {}): Goal => ({
-  id,
-  tag: undefined,
-  hyps: [],
-  target: `G${id}`,
-  final: "assigned",
-  closedBy: "proof",
-  ...overrides,
-});
-
-const step = (id: number, text: string, line = id + 1): Step => ({
-  id,
-  kind: "Lean.Parser.Tactic.tactic",
-  text,
-  span: { line, column: 2, endLine: line, endColumn: 2 + text.length },
-  names: [],
-});
-
-const ev = (stepId: number, fields: Partial<Omit<Event, "step">> = {}): Event => ({
-  step: stepId,
-  before: [],
-  after: [],
-  assigned: [],
-  declared: [],
-  reach: [],
-  children: [],
-  ...fields,
-});
+import { ev, goal, step } from "./lean-facts.ts";
 
 test("try that rolls back a failing child leaves goal open instead of pointing to gone goals", () => {
   const script: Script = {
@@ -216,7 +188,7 @@ test("fast-check: random proof trees with injected no-op wrappers and rolled-bac
 
         const addStep = (text: string) => {
           const id = nextStepId++;
-          steps.push(step(id, text, id + 1));
+          steps.push(step(id, text));
           return id;
         };
 

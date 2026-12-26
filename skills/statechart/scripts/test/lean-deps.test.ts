@@ -9,22 +9,7 @@ import { reduceLemmas } from "../lean/passes/reduce.ts";
 import { analyzeTrust } from "../lean/passes/trust.ts";
 import { compileLean } from "../lean/pipeline.ts";
 import { assertSupportedLean, miseLeanTool, parseLeanToolchain } from "../lean/toolchain.ts";
-
-const makeDecl = (name: string, overrides: Partial<Decl> = {}): Decl => ({
-  name,
-  userName: name,
-  kind: "theorem",
-  visible: true,
-  isUserDef: false,
-  module: "M",
-  line: 1,
-  doc: undefined,
-  statement: "True",
-  group: [name],
-  uses: [],
-  sorries: [],
-  ...overrides,
-});
+import { makeDecl } from "./lean-facts.ts";
 
 const makeFacts = (input: {
   target: string;
