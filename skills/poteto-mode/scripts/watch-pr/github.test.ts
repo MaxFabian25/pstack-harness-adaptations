@@ -417,6 +417,17 @@ describe("context and stack discovery", () => {
     expect(reader.calls).toEqual(["originRepo"]);
   });
 
+  it("refuses to use the checkout's pull request number in another repository", async () => {
+    const current = { owner: "acme", repo: "widgets", number: context.number };
+    const infer = (owner: string | null, repo: string | null) =>
+      resolveContext({ reader: fakeReader({ current }), owner, repo, pr: null });
+    expect(await infer("Acme", "Widgets")).toMatchObject({ number: context.number });
+    for (const [owner, repo] of [["acme", "gadgets"], ["other", null]] as const)
+      await expect(infer(owner, repo)).rejects.toMatchObject({
+        failure: { retryable: false, detail: expect.stringContaining("--pr") },
+      });
+  });
+
   it("orders the connected stack bottom-to-top", () => {
     const ordered = orderStack(context, [
       {
@@ -456,17 +467,31 @@ describe("context and stack discovery", () => {
     expect(ordered.map((item) => Number(item.number))).toEqual([42]);
   });
 
-  it("terminates when an unrelated fork opens main against main", () => {
+  it.each([
+    {
+      name: "an unrelated fork opens main against main",
+      open: [
+        { number: 41, headRefName: "main", baseRefName: "main", isCrossRepository: true },
+        { number: 42, headRefName: "feature", baseRefName: "main", isCrossRepository: false },
+      ],
+      expected: [42],
+    },
+    {
+      name: "two branches have a pull request into each other",
+      open: [
+        { number: 41, headRefName: "main", baseRefName: "develop", isCrossRepository: false },
+        { number: 42, headRefName: "develop", baseRefName: "main", isCrossRepository: false },
+      ],
+      expected: [41, 42],
+    },
+  ])("terminates when $name", ({ open, expected }) => {
     // Bound the subprocess so this regression reports a failure instead of hanging the suite.
     const program = `import { orderStack } from ${JSON.stringify(import.meta.dirname + "/github.ts")};
-      console.log(JSON.stringify(orderStack(${JSON.stringify(context)}, [
-        { number: 41, headRefName: "main", baseRefName: "main", isCrossRepository: true },
-        { number: 42, headRefName: "feature", baseRefName: "main", isCrossRepository: false }
-      ])));`;
+      console.log(JSON.stringify(orderStack(${JSON.stringify(context)}, ${JSON.stringify(open)})));`;
     const child = spawnSync(process.execPath, ["-e", program], { encoding: "utf8", timeout: 2000 });
     expect(child.error).toBeUndefined();
     expect(child.status).toBe(0);
-    expect(JSON.parse(child.stdout).map((item: { number: number }) => item.number)).toEqual([42]);
+    expect(JSON.parse(child.stdout).map((item: { number: number }) => item.number)).toEqual(expected);
   });
 
   it("requests and parses fork identity from gh before stack discovery", () => {

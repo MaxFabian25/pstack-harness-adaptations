@@ -663,11 +663,23 @@ export async function resolveContext(args: {
       };
   }
   const inferred = await args.reader.currentPr(args.pr);
-  return {
+  const context = {
     owner: args.owner ?? inferred.owner,
     repo: args.repo ?? inferred.repo,
     number: args.pr ?? inferred.number,
   };
+  const name = ({ owner, repo }: T.Repository) => `${owner}/${repo}`;
+  if (
+    args.pr === null &&
+    name(context).toLowerCase() !== name(inferred).toLowerCase()
+  )
+    throw new WatcherQueryError({
+      kind: "invalid-context-url",
+      retryable: false,
+      rawValue: name(context),
+      detail: `the current branch's PR #${inferred.number} belongs to ${name(inferred)}, not ${name(context)}; pass --pr`,
+    });
+  return context;
 }
 export function orderStack(
   context: T.PrContext,
@@ -687,17 +699,14 @@ export function orderStack(
   const start = byNumber.get(context.number);
   if (start === undefined) return [context];
   const down: T.OpenPullRequest[] = [];
-  let current = start;
-  while (byHead.has(current.baseRefName)) {
-    const parent = byHead.get(current.baseRefName);
-    if (parent === undefined) break;
+  const seen = new Set<T.PrNumber>([start.number]);
+  let parent = byHead.get(start.baseRefName);
+  // Two branches can have open PRs into each other, such as main and develop.
+  while (parent !== undefined && !seen.has(parent.number)) {
+    seen.add(parent.number);
     down.push(parent);
-    current = parent;
+    parent = byHead.get(parent.baseRefName);
   }
-  const seen = new Set<T.PrNumber>([
-    ...down.map((pr) => pr.number),
-    start.number,
-  ]);
   const up: T.OpenPullRequest[] = [];
   const visit = (parent: T.OpenPullRequest): void => {
     if (parent.isCrossRepository) return;

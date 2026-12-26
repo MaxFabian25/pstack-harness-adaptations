@@ -4,7 +4,7 @@
   "type": "module",
   "packageManager": "bun@1.5.0",
   "scripts": {
-    "test": "bun --no-env-file test watch-pr",
+    "test": "bun --no-env-file test watch-pr worktree-audit",
     "test:seat": "bun --no-env-file test claude-seat-check.test.mjs",
     "typecheck": "tsc --project watch-pr/tsconfig.json --noEmit --strict"
   },
