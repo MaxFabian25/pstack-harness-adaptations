@@ -47,6 +47,9 @@ origin/*) git fetch origin "+refs/heads/${base#origin/}:refs/remotes/$base" --qu
 esac
 git rev-parse --verify --quiet "$base^{commit}" >/dev/null 2>&1 || { echo "error: base ref not found: $base" >&2; exit 1; }
 
+# Branches that origin has now. origin/<branch> outlives a branch deleted there.
+live=$(git ls-remote --heads origin 2>/dev/null)
+
 # GNU coreutils (Linux, Homebrew gnubin) reads `stat -f` as file system status
 # and `date -r` as a file, so pick the stat and date flags once.
 if stat -c %Y / >/dev/null 2>&1; then
@@ -130,9 +133,9 @@ git worktree list --porcelain | sed -n 's/^worktree //p' | while read -r wt; do
 
 	# Commits made after a PR merged or closed can exist in this worktree alone.
 	kept=no
-	case "$remote" in pushed|ahead0) kept=yes ;; *)
-		[ -n "$pr_oid" ] && git merge-base --is-ancestor "$head" "$pr_oid" 2>/dev/null && kept=yes ;;
-	esac
+	for tip in "$(printf '%s\n' "$live" | awk -v ref="refs/heads/$branch" '$2 == ref {print $1}')" "$pr_oid"; do
+		[ -n "$tip" ] && git merge-base --is-ancestor "$head" "$tip" 2>/dev/null && kept=yes
+	done
 
 	# Most recent chat whose transcript operated in this worktree. Match path
 	# followed by "/", a quote, or an escaped quote (Codex nests tool arguments

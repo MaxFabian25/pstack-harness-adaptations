@@ -62,6 +62,21 @@ beforeAll(() => {
   pr("pushed-after-merge", "MERGED", commit(pushed));
   commit(pushed);
   run(pushed, "git", "push", "--quiet", "origin", "pushed-after-merge");
+  const ahead = worktree("ahead-of-origin");
+  pr("ahead-of-origin", "MERGED", commit(ahead));
+  run(ahead, "git", "push", "--quiet", "origin", "ahead-of-origin");
+  commit(ahead);
+  const behind = worktree("behind-origin");
+  pr("behind-origin", "MERGED", run(behind, "git", "rev-parse", "HEAD"));
+  commit(behind);
+  commit(behind);
+  run(behind, "git", "push", "--quiet", "origin", "behind-origin");
+  run(behind, "git", "reset", "--quiet", "--hard", "HEAD^");
+  const deleted = worktree("deleted-on-origin");
+  pr("deleted-on-origin", "MERGED", commit(deleted));
+  commit(deleted);
+  run(deleted, "git", "push", "--quiet", "origin", "deleted-on-origin");
+  run(join(root, "origin.git"), "git", "update-ref", "-d", "refs/heads/deleted-on-origin");
   pr("open", "OPEN", commit(worktree("open")));
   commit(worktree("no-pr"));
 
@@ -84,6 +99,9 @@ it("calls a worktree safe only when its commits survive without it", () => {
     "on-base": "safe",
     "squash-merged": "safe",
     "pushed-after-merge": "safe",
+    "behind-origin": "safe",
+    "ahead-of-origin": "review",
+    "deleted-on-origin": "review",
     "commit-after-merge": "review",
     "closed-with-unpushed-commit": "review",
     open: "hold-open-pr",
