@@ -582,18 +582,18 @@ test("fold preserves nested child goals in report.md and intersects lemmas on di
       goal(1, { tag: "c1", target: "Mid1" }),
       goal(2, { tag: "c2", target: "Mid2" }),
       goal(3, { tag: "c3", target: "Mid3" }),
-      goal(4, { tag: "l1", target: "Leaf1" }),
-      goal(5, { tag: "r1", target: "Right1" }),
-      goal(6, { tag: "l2", target: "Leaf2" }),
-      goal(7, { tag: "r2", target: "Right2" }),
-      goal(8, { tag: "l3", target: "Leaf3" }),
-      goal(9, { tag: "r3", target: "Right3" }),
+      goal(4, { tag: "c1.mp", target: "Leaf1" }),
+      goal(5, { tag: "c1.mpr", target: "Right1" }),
+      goal(6, { tag: "c2.mp", target: "Leaf2" }),
+      goal(7, { tag: "c2.mpr", target: "Right2" }),
+      goal(8, { tag: "c3.mp", target: "Leaf3" }),
+      goal(9, { tag: "c3.mpr", target: "Right3" }),
     ],
     steps: [
       step(0, "split3"),
-      step(1, "split2", { names: ["T.common", "T.onlyA"] }),
-      step(2, "split2", { names: ["T.common", "T.onlyB"] }),
-      step(3, "split2", { names: ["T.common", "T.onlyC"] }),
+      step(1, "split2", { names: ["T.common", "T.twice", "twice", "T.onlyA"] }),
+      step(2, "split2", { names: ["T.common", "T.twice", "twice", "T.onlyB"] }),
+      step(3, "split2", { names: ["T.common", "T.twice", "twice", "T.onlyC"] }),
       step(4, "rfl"),
       step(5, "trivial"),
       step(6, "rfl"),
@@ -652,10 +652,10 @@ test("fold preserves nested child goals in report.md and intersects lemmas on di
         doc: undefined,
         statement: "True",
         group: ["T.nested"],
-        uses: ["T.common", "T.onlyA", "T.onlyB", "T.onlyC"],
+        uses: ["T.common", "T.twice", "twice", "T.onlyA", "T.onlyB", "T.onlyC"],
         sorries: [],
       },
-      ...["T.common", "T.onlyA", "T.onlyB", "T.onlyC"].map((name, i): Decl => ({
+      ...["T.common", "T.twice", "twice", "T.onlyA", "T.onlyB", "T.onlyC"].map((name, i): Decl => ({
         name,
         userName: name,
         kind: "theorem",
@@ -676,7 +676,11 @@ test("fold preserves nested child goals in report.md and intersects lemmas on di
   assert.equal(out.exit, 0);
   const proofMmd = out.files.get("proof.mmd") ?? "";
   assert.match(proofMmd, /×3 \(c1, c2, c3\)/);
-  assert.match(proofMmd, /uses common/);
+  assert.match(proofMmd, /uses T\.twice, common, twice/);
+  assert.match(proofMmd, /-->\|"Forward"\|/);
+  assert.match(proofMmd, /-->\|"Reverse"\|/);
+  assert.match(out.report, /\(Forward\)/);
+  assert.doesNotMatch(out.report, /c\d \/ /);
   assert.doesNotMatch(proofMmd, /onlyA|onlyB|onlyC/);
   assert.doesNotMatch(proofMmd, /Mid1|Leaf1|Right1/);
   for (const target of [

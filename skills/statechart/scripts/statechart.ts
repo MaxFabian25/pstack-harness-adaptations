@@ -67,6 +67,7 @@ try {
     },
   });
   const flags = args.values;
+  if (flags.out === "") throw new Error("--out needs the name of a folder.");
   const first = args.positionals[0];
   const isLean = first !== undefined && first.endsWith(".lean");
   if (isLean) {

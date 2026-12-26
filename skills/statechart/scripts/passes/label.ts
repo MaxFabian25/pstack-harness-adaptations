@@ -72,14 +72,20 @@ export function ask(graph: Graph, { states: tla, nameOf, from, to }: Walk, view:
   const state = view.state;
   const shapes = new Array<Shape>(n);
   for (let i = 0; i < n; i++)
-    shapes[i] = shapeOf(state ? state(tla[i].vars) : nameOf[i], tla[i].vars);
+    shapes[i] = state ? shapeOf(state(tla[i].vars), tla[i].vars) : { "": [nameOf[i]] };
   const names = Object.keys(shapes[0] ?? { "": [] });
   const regionsKey = tupleKey(names);
-  for (let i = 0; i < n; i++)
-    if (tupleKey(Object.keys(shapes[i])) !== regionsKey)
+  const sameRegions = tupleKey(names.toSorted());
+  for (let i = 0; i < n; i++) {
+    const regions = Object.keys(shapes[i]);
+    if (tupleKey(regions) === regionsKey) continue;
+    if (tupleKey(regions.toSorted()) !== sameRegions)
       throw new Error(
-        `The view's state() returned the regions ${names.join(", ")} for one state and ${Object.keys(shapes[i]).join(", ")} for the state ${stateText(tla[i].vars)}. Return the same regions for every state.`,
+        `The view's state() returned the regions ${names.join(", ")} for one state and ${regions.join(", ")} for the state ${stateText(tla[i].vars)}. Return the same regions for every state.`,
       );
+    const shape = shapes[i];
+    shapes[i] = Object.fromEntries(names.map((name) => [name, shape[name]]));
+  }
   const step = stepOf(view);
   const labels = new Array<string | Hidden>(m);
   for (let j = 0; j < m; j++)

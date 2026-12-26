@@ -61,8 +61,7 @@ function collectAllEntries(
     out.push({ id, block, entry, caseTag });
   }
 
-  const primaryTag = block.tags[0];
-  const nextAncestors = primaryTag !== undefined ? [...ancestorTags, primaryTag] : ancestorTags;
+  const nextAncestors = [...ancestorTags, ...block.tags];
   for (const [i, child] of block.into.entries()) {
     collectAllEntries(child, `${stableId}.${i}`, nextAncestors, out);
   }
