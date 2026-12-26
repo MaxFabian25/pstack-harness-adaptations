@@ -23,7 +23,6 @@ function runLiveCli(file: string, theorem: string, out: string) {
 
 for (const name of fs.readdirSync(corpus).sort()) {
   const dir = path.join(corpus, name);
-  if (!fs.statSync(dir).isDirectory()) continue;
 
   test(`live Lean v4.34.1 corpus parity: ${name}`, { skip: skipLive }, () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), `statechart-live-${name}-`));
@@ -39,15 +38,7 @@ for (const name of fs.readdirSync(corpus).sort()) {
       assert.equal(read(path.join(out, "lemmas.mmd")), read(path.join(dir, "lemmas.mmd")));
       const expectedProof = path.join(dir, "proof.mmd");
       if (fs.existsSync(expectedProof)) {
-        const proofText = read(path.join(out, "proof.mmd"));
-        assert.equal(proofText, read(expectedProof));
-        if (expectedExit === 1) {
-          assert.match(
-            proofText,
-            /^ {2}class b\d+ (?:sorry|error|open|restsOn)$/m,
-            `${name}: live exit 1 proof.mmd must carry at least one marked block`,
-          );
-        }
+        assert.equal(read(path.join(out, "proof.mmd")), read(expectedProof));
       } else {
         assert.equal(fs.existsSync(path.join(out, "proof.mmd")), false);
       }

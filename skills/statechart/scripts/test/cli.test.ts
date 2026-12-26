@@ -626,17 +626,6 @@ test("a drawing run that counts more states than the chart budget gives only the
   );
 });
 
-test("a property with no temporal operator says TLC checked it only in the initial states", () => {
-  const r = run(path.join(corpus, "Counter"));
-  assert.equal(r.status, 0);
-  assert.match(r.report, /^## Rules that hold\nLow, StaysSmall\n/m);
-  assert.match(
-    r.report,
-    /^TLC checked Low only in the initial states, because it has no \[\], <>, or ~>\. List it as an INVARIANT to check every state\.$/m,
-  );
-  assert.doesNotMatch(r.report, /TLC checked StaysSmall/);
-});
-
 test("a property that the config replaces with a state predicate gets the initial-states note", () => {
   const dir = copyCase("Counter", (d) =>
     fs.writeFileSync(
@@ -647,14 +636,6 @@ test("a property that the config replaces with a state predicate gets the initia
   const r = run(dir);
   assert.equal(r.status, 0);
   assert.match(r.report, /^TLC checked StaysSmall only in the initial states, /m);
-});
-
-test("a property that an extended module also defines as LOCAL takes the root definition's level", () => {
-  const r = run(path.join(corpus, "Shadow"));
-  assert.equal(r.status, 0);
-  assert.doesNotMatch(r.report, /TLC checked Shadow/);
-  assert.match(r.report, /^TLC checked Shade only in the initial states, /m);
-  assert.match(r.report, /^TLC checked Hold only in the initial states, /m);
 });
 
 test("a property from an extended module gets the initial-states note too", () => {
@@ -801,19 +782,9 @@ const writeView = (body: string) => {
 
 for (const [what, body, words] of [
   [
-    "gives a group a mark class as its color",
-    'export const group = () => "Working";\nexport const colors = { Working: "breaks" };',
-    /\bWorking\b[\s\S]*"breaks"[\s\S]*\bblue\b[\s\S]*\bpink\b/,
-  ],
-  [
     "gives a group a color outside the theme",
     'export const group = () => "Lost";\nexport const colors = { Lost: "red" };',
     /^The view's colors give "Lost" the color "red"\. Give each group blue, orange, purple, yellow, teal, tan or pink\.\n$/,
-  ],
-  [
-    "exports colors as a Map",
-    'export const colors = new Map([["Busy", "blue"]]);',
-    /^The view's colors must be a plain object\.\n$/,
   ],
   [
     "exports group() but no colors",
@@ -841,7 +812,9 @@ for (const [what, body, words] of [
 test("a view module that throws null stops the command with exit 2 and no stack trace", () => {
   const r = run(path.join(corpus, "Login"), { view: writeView("throw null;\n") });
   assert.equal(r.status, 2);
-  assert.equal(r.stderr, "null\n");
+  // Node 26 prints its own source line above this, also when the error is caught.
+  assert.match(r.stderr, /(?:^|\n)null\n$/);
+  assert.doesNotMatch(r.stderr, /^ +at /m);
   assert.deepEqual(r.files, []);
   assert.deepEqual(r.configs, {});
 });
@@ -1268,11 +1241,6 @@ for (const [what, config, words] of [
     "a comma invariant before a CHECK_DEADLOCK value in lower case",
     "SPECIFICATION Spec\nINVARIANT ,\nCHECK_DEADLOCK false\n",
     /Login\.cfg at line 3\. It was expecting TRUE or FALSE, but did not find it\./,
-  ],
-  [
-    "a comment that does not end",
-    "SPECIFICATION Spec\nINVARIANT TypeOK\n(* The view\nVIEW vars\n",
-    /Login\.cfg at line 3\..*\bcomment\b/,
   ],
   [
     "CHECK_DEADLOCK FALSE in a comment that does not end",

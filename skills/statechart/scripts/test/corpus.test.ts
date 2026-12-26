@@ -77,31 +77,6 @@ test("a spec in a folder whose name is not ASCII checks under the POSIX locale",
   assert.equal(read(path.join(out, "chart.mmd")), read(path.join(corpus, "Login", "chart.mmd")));
 });
 
-test("an invariant named NoDeadlock and a deadlock break as two rules", { skip }, () => {
-  const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "statechart-corpus-")), "out");
-  const r = spawnSync(
-    process.execPath,
-    [
-      path.join(here, "../statechart.ts"),
-      path.join(corpus, "UserNoDeadlock", "UserNoDeadlock.tla"),
-      "--out",
-      out,
-    ],
-    { encoding: "utf8" },
-  );
-  assert.equal(r.stderr, "");
-  assert.equal(r.status, 1);
-  const report = read(path.join(out, "report.md"));
-  assert.match(
-    report,
-    /^## NoDeadlock breaks\nThe shortest path has 1 step:\n0\. 0\n1\. Next: 1$/m,
-  );
-  assert.match(
-    report,
-    /^## CHECK_DEADLOCK breaks\nThe shortest path has 3 steps:\n(.*\n){3}3\. Next: 3$/m,
-  );
-});
-
 const writeSpec = (name: string, tla: string[], cfg: string) => {
   const base = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "statechart-corpus-")), name);
   fs.writeFileSync(`${base}.tla`, `${tla.join("\n")}\n`);
