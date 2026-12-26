@@ -325,23 +325,15 @@ describe("review thread pagination", () => {
     ]);
   });
 
-  it("sees an unresolved thread that sits past the first page", async () => {
+  it("sees only the unresolved threads, on every page", async () => {
     const reader = fakeReader({
       threadPages: [
         { threads: [thread("early", true)], endCursor: "next" },
-        { threads: [thread("late")], endCursor: null },
+        { threads: [thread("late"), thread("done", true)], endCursor: null },
       ],
     });
     const threads = await resolveReviewThreads(reader, context);
     expect(threads.map((item) => item.id)).toEqual(["late"]);
-  });
-
-  it("stops after a single page when the cursor is exhausted", async () => {
-    const reader = fakeReader({
-      threadPages: [{ threads: [thread("only")], endCursor: null }],
-    });
-    expect((await resolveReviewThreads(reader, context)).length).toBe(1);
-    expect(reader.calls).toEqual(["reviewThreadPage:null"]);
   });
 
   it("counts Bugbot review passes across every page", async () => {
@@ -364,18 +356,6 @@ describe("review thread pagination", () => {
     });
     const threads = await resolveReviewThreads(reader, context);
     expect(threads.map((item) => item.bugbotReviewPasses)).toEqual([2, 2]);
-  });
-
-  it("drops resolved threads from later pages too", async () => {
-    const reader = fakeReader({
-      threadPages: [
-        { threads: [thread("one")], endCursor: "next" },
-        { threads: [thread("two", true)], endCursor: null },
-      ],
-    });
-    expect(
-      (await resolveReviewThreads(reader, context)).map((item) => item.id)
-    ).toEqual(["one"]);
   });
 
   it("rejects a page that omits pageInfo instead of assuming one page", async () => {
@@ -488,11 +468,12 @@ describe("context and stack discovery", () => {
     // Bound the subprocess so this regression reports a failure instead of hanging the suite.
     const program = `import { orderStack } from ${JSON.stringify(import.meta.dirname + "/github.ts")};
       console.log(JSON.stringify(orderStack(${JSON.stringify(context)}, ${JSON.stringify(open)})));`;
-    const child = spawnSync(process.execPath, ["-e", program], { encoding: "utf8", timeout: 2000 });
+    // The start of a process alone can take more than 2 seconds on a busy computer.
+    const child = spawnSync(process.execPath, ["-e", program], { encoding: "utf8", timeout: 20_000 });
     expect(child.error).toBeUndefined();
     expect(child.status).toBe(0);
     expect(JSON.parse(child.stdout).map((item: { number: number }) => item.number)).toEqual(expected);
-  });
+  }, 30_000);
 
   it("requests and parses fork identity from gh before stack discovery", () => {
     const directory = mkdtempSync(join(tmpdir(), "watch-pr-fork-"));

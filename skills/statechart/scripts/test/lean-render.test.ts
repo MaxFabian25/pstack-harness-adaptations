@@ -55,12 +55,7 @@ beforeAll(async () => {
   const pele = install("test-lean-pele-1.9.0", "pele", "pele@1.9.0");
   ({ render } = await import(pathToFileURL(pele.resolve("pele")).href));
 
-  const parser = install(
-    "test-lean-mermaid-11.16.0",
-    "mermaid",
-    "mermaid@11.16.0",
-    "jsdom@26.1.0",
-  );
+  const parser = install("test-lean-mermaid-11.16.0", "mermaid", "mermaid@11.16.0", "jsdom@26.1.0");
   const { window } = new (parser("jsdom").JSDOM)("");
   Object.assign(globalThis, { window, document: window.document, DOMParser: window.DOMParser });
   mermaid = (await import(pathToFileURL(parser.resolve("mermaid")).href)).default;
@@ -69,7 +64,6 @@ beforeAll(async () => {
 const chartFiles: string[] = [];
 for (const dirName of fs.readdirSync(corpus).sort()) {
   const dir = path.join(corpus, dirName);
-  if (!fs.statSync(dir).isDirectory()) continue;
   for (const file of fs.readdirSync(dir).sort()) {
     if (file.endsWith(".mmd")) chartFiles.push(path.join(dir, file));
   }

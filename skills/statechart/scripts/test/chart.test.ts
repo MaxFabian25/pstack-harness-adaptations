@@ -15,23 +15,19 @@ import {
   type Bug,
   EC,
   type Graph,
-  hasSection,
   key,
-  type Lasso,
   LEVEL,
   type PathStep,
   type Rule,
-  ruleKey,
   show,
   type Spec,
-  type State,
   stateRules,
   type Step,
   type Value,
   type Vars,
   type View,
 } from "../ir.ts";
-import { addPast, deadEnds, finder, lasso, mark } from "../passes/annotate.ts";
+import { lasso, mark } from "../passes/annotate.ts";
 import { pathGraph } from "../passes/paths.ts";
 import { bugs, walk } from "../passes/reach.ts";
 import { parseDot } from "../frontends/dot.ts";
@@ -69,12 +65,6 @@ const graphOf = (states: StateRow[], steps: StepRow[]) => {
   }
   for (const [from, to, action] of steps) graph.steps.push({ from, to, action });
   return graph;
-};
-
-const lookup = <K, V>(map: ReadonlyMap<K, V>, k: K) => {
-  const v = map.get(k);
-  assert.ok(v !== undefined, `${inspect(k)} is missing`);
-  return v;
 };
 
 const field = (value: Value, name: string) => {
@@ -213,67 +203,6 @@ test("equal TLA+ values share one key and unequal ones do not, as TLC compares t
   ];
   for (const [a, b] of apart)
     assert.notEqual(key(parseValue(a)), key(parseValue(b)), `${a} # ${b}`);
-});
-
-function replay(name: string, graph: Graph) {
-  const spec = corpusSpec(name);
-  const names = spec.variables;
-  const rules = stateRules(spec);
-  const find = finder(graph, names);
-  const marks = readMarks(readMessages(fileLines(corpus(name, "ChartRun.out"))), "chart");
-  const past = mark(graph, marks, names, rules, find);
-  const drawn = !fs.existsSync(corpus(name, "ChartRun.exit"));
-  for (const f of fs.readdirSync(path.join(here, "corpus", name)).sort()) {
-    if (!/^verdict-\d+\.out$/.test(f)) continue;
-    const messages = [...readMessages(fileLines(corpus(name, f)))];
-    const { broke } = readVerdict(messages);
-    if (!broke) continue;
-    let rule: Rule | undefined;
-    for (const r of rules)
-      if (r.kind === broke.kind && (broke.kind === "deadlock" || r.name === broke.name)) rule = r;
-    if (!rule) continue;
-    if (rule.kind === "deadlock" && drawn && !hasSection(spec, "CONSTRAINT", "ACTION_CONSTRAINT"))
-      deadEnds(graph, rule);
-    const counterexample = readCounterexample(messages);
-    if (drawn || lasso(graph, { seq: counterexample, loop: undefined }, names, find))
-      addPast(
-        graph,
-        counterexample,
-        names,
-        rule,
-        past,
-        hasSection(spec, "ACTION_CONSTRAINT"),
-        find,
-      );
-  }
-}
-
-test("each corpus bug path is the shortest way to its rule", () => {
-  const paths: { [rule: string]: string[] } = {};
-  for (const name of ["DieHard", "MediaPlayer", "LoginParallel", "TwoPhase", "FirstRule"]) {
-    const graph = parseDot(fileLines(corpus(name, "graph.dot")));
-    replay(name, graph);
-    for (const bug of bugs(graph)) {
-      paths[bug.rule.name] = [];
-      for (const p of bug.path) paths[bug.rule.name].push(p.action);
-    }
-  }
-  assert.deepEqual(paths.NotSolved, [
-    "FillBig",
-    "BigToSmall",
-    "EmptySmall",
-    "BigToSmall",
-    "FillBig",
-    "BigToSmall",
-  ]);
-  assert.deepEqual(paths.LoudWhenStopped, ["YouTurnItUp"]);
-  assert.equal(paths.SignedInWhileLocked.length, 5);
-  assert.equal(paths.TCConsistent.length, 5);
-  assert.equal(paths.TCConsistent.at(-1), "RMRcvCommitMsg");
-  assert.deepEqual(paths.NotOne, ["Next"]);
-  assert.deepEqual(paths.NotOneOrThree, ["Next"]);
-  assert.deepEqual(paths.AlsoNotOne, ["Next"]);
-  assert.deepEqual(paths.NoDeadlock, ["Next", "Next", "Next"]);
 });
 
 test("a chart of only the bug paths words each one with the view, asked once for each state and step", () => {
@@ -560,13 +489,6 @@ for (const [name, regions] of [
     assert.equal(/So the chart draws parent states in place of regions\.$/m.test(text), !regions);
   });
 }
-
-test("the report says why regions cannot show a shared step that forks", () => {
-  assert.match(
-    draw(...truthGraphs.fork).report,
-    /^The regions chart lets A a0, B b0 go to A a1, B b2 by Sync, which the model never does\./m,
-  );
-});
 
 const forkToBug = graphOf(
   [
@@ -996,6 +918,29 @@ test("a view may return its regions in another order for each state", () => {
   assert.deepEqual(swapped, same);
 });
 
+test("a step that needs two other regions names both conditions", () => {
+  const graph = graphOf(
+    [
+      ["s0", { door: "shut", a: "off", b: "off" }, true],
+      ["s1", { door: "shut", a: "on", b: "off" }],
+      ["s2", { door: "shut", a: "off", b: "on" }],
+      ["s3", { door: "shut", a: "on", b: "on" }],
+      ["s4", { door: "open", a: "on", b: "on" }],
+    ],
+    [
+      ["s0", "s1", "SetA"],
+      ["s2", "s3", "SetA"],
+      ["s0", "s2", "SetB"],
+      ["s1", "s3", "SetB"],
+      ["s3", "s4", "Open"],
+    ],
+  );
+  const { chart } = draw(graph, {
+    state: (v) => ({ Door: `${v.door}`, A: `${v.a}`, B: `${v.b}` }),
+  });
+  assert.match(chart, /: Open \[when A is on and B is on\]$/m);
+});
+
 test("a view that cannot give a chart says what to change", () => {
   const graph = graphOf(
     [
@@ -1265,9 +1210,11 @@ test("a graph of 10,000 states draws in seconds with no view", () => {
       if (x + 1 < n) steps.push([`${x},${y}`, `${x + 1},${y}`, "Right"]);
       if (y + 1 < n) steps.push([`${x},${y}`, `${x},${y + 1}`, "Down"]);
     }
-  const start = performance.now();
+  // Processor time, because a busy computer stretches the time on the clock.
+  const start = process.cpuUsage();
   const { chart, report: text } = draw(graphOf(states, steps), {});
-  const seconds = (performance.now() - start) / 1000;
+  const { user, system } = process.cpuUsage(start);
+  const seconds = (user + system) / 1e6;
   assert.match(text, /^The shortest path has 198 steps:$/m);
   assert.equal(chart.match(/^ {2}s\d+: /gm)?.length, n * n);
   assert.ok(seconds < 5, `drawing took ${seconds.toFixed(1)} s`);

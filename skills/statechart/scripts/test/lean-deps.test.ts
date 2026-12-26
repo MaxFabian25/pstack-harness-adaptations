@@ -263,6 +263,7 @@ test("checkAxioms fails loudly on missing or extra axioms", () => {
   });
   const graph = contract(facts);
   assert.throws(() => checkAxioms({ facts, graph }), /missing \[Classical\.choice\]/);
+  assert.throws(() => checkAxioms({ facts: { ...facts, axioms: [] }, graph }), /extra \[propext\]/);
 });
 
 test("compileLean produces clean output with exit 0 and doubt output with exit 1", () => {

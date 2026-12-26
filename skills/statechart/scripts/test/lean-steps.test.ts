@@ -193,7 +193,7 @@ test("inline folds clean 1-step spawned sub-proofs and refuses marked sub-proofs
   assert.ok(inlinedS[0].block.into[0].marks.has("sorry"));
 });
 
-test("mark recovers dropped failing no-change step as errorLabel and marks restsOn from trust", () => {
+test("mark recovers dropped failing no-change step as errorLabel", () => {
   const script: Script = {
     bodyText: "by apply helper; omega",
     roots: [{ goal: 0, where: "body" }],
@@ -464,9 +464,11 @@ test("budgetBlocks summarizes largest clean subtrees and preserves all marked bl
   assert.equal(budgeted.totalBlocks, 10);
   assert.ok(budgeted.shownBlocks <= 6);
   assert.ok(budgeted.hiddenBlocks > 0);
-  const mmd = renderFlow(buildProofChart({ budgeted, script, facts, graph }));
-  assert.match(mmd, /all proven/);
-  assert.match(mmd, /sorry/);
+  const chart = (targetClean: boolean) =>
+    renderFlow(buildProofChart({ budgeted, script, facts, graph, targetClean }));
+  assert.match(chart(true), /all proven/);
+  assert.doesNotMatch(chart(false), /all proven/);
+  assert.match(chart(false), /sorry/);
 });
 
 test("errors outside targetSpan do not fail a clean theorem", () => {
