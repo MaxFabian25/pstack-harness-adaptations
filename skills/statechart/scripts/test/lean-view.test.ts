@@ -13,22 +13,10 @@ import {
   SUPPORTED_LEAN,
 } from "../lean/ir.ts";
 import { compileLean } from "../lean/pipeline.ts";
+import { makeDecl as decl } from "./lean-facts.ts";
 
-const makeDecl = (name: string, overrides: Partial<Decl> = {}): Decl => ({
-  name,
-  userName: name,
-  kind: "theorem",
-  visible: true,
-  isUserDef: false,
-  module: "Pkg.Mod",
-  line: 1,
-  doc: undefined,
-  statement: "True",
-  group: [name],
-  uses: [],
-  sorries: [],
-  ...overrides,
-});
+const makeDecl = (name: string, overrides: Partial<Decl> = {}) =>
+  decl(name, { module: "Pkg.Mod", ...overrides });
 
 const richFacts = (): Facts => ({
   format: FORMAT_VERSION,
