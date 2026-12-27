@@ -14,7 +14,7 @@
 Check that main, or the target branch if different, hasn't already solved the problem. Then continue:
 
 - **Update** if it hasn't. Preserve main's current behavior outside the fix, compare the resulting diff with the original intent and run focused checks. Use the existing branch and lease rules.
-- **Rework** a part whose design no longer fits, with the smallest viable change within the requested scope.
+- **Rework** a part whose design no longer fits, reaching the requested outcome with the simplest lasting mechanism.
 - **Retire** if main already solved it. Recommend closing it with the evidence. Closure needs its own authority. An open competing PR alone doesn't prove the problem is solved.
 
 If asked to rebase, rebase in every case under the same branch and lease rules, and say so if the work looks obsolete. If the rebase leaves no commits, report that instead of pushing, because the push could close the pull request. A read-only check ends with a recommendation.
