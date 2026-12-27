@@ -1,6 +1,6 @@
 ---
 name: principle-explain-the-number
-description: "Apply before you measure, or trust, report or act on a number, such as a speedup, latency, eval result, panel score or dashboard count, before you choose a cap or setting from measurements or work around a limit you hit, and before you cite a size, saving or cost for approval. Apply before you conclude anything from zero search hits, and first test the search with a known-positive query. Find what limits the number, and rule out that it measured other work."
+description: "Apply before you measure, price a workaround for a limit you hit, or trust, report or act on a number, such as a speedup, latency, eval result, panel score or dashboard count, before you choose a cap or setting from measurements or cite a size, saving or cost for approval. Apply before you conclude anything from zero search hits, classifier buckets or residual buckets, and first test the search with a known-positive query. Find what limits the number, and rule out that it measured other work."
 disable-model-invocation: true
 ---
 
