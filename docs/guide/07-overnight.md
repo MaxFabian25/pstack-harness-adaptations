@@ -43,7 +43,7 @@ To stop a run on purpose, tell the agent to pause, or that you're about to go of
 
 ```mermaid
 flowchart TD
-    A[Check the finish condition] --> B[Make the smallest justified change]
+    A[Check the finish condition] --> B[Make one focused, evidence-backed change]
     B --> C[Verify against the real artifact]
     C --> D{Progress?}
     D -->|Yes| E[Commit]

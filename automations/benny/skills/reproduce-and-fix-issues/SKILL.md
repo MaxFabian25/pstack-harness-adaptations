@@ -257,7 +257,7 @@ A tightly scoped code edit may be delegated during this phase only when tool iso
 
 Confirm the mechanism with runtime evidence. Eliminate competing hypotheses before editing.
 
-Fix the root cause with the smallest justified change.
+Fix the root cause with the simplest lasting mechanism the evidence justifies.
 
 - Invoke pstack's `tdd` skill when there is a cheap local test target, and write the failing test before the fix.
 - State why TDD was skipped when the path is expensive, unclear, or integration-heavy.
