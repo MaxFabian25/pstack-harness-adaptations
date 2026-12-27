@@ -1,6 +1,6 @@
 ---
 name: benchmark-checklist
-description: "Vet a perf measurement (limiter, tuning, limits, errors, repeatability, relevance, and whether the work happened) before you report or act on it. Use when you run a benchmark or report a speedup or regression you measured, when you answer why a lock, queue or pipeline is slow, when you time a correctness fix, such as a new cache, and when you compare tools, agents or setups, design a pilot for that comparison, or choose its run settings."
+description: "Vet a perf measurement before you report or act on it. Use when you run a benchmark or report a speedup or regression you measured, when you answer why a lock, queue or pipeline is slow, when you time a correctness fix, such as a new cache, and when you compare tools, agents or setups, design a pilot for that comparison, or choose its run settings."
 disable-model-invocation: true
 ---
 

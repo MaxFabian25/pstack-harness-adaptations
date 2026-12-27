@@ -1,6 +1,6 @@
 ---
 name: principle-build-the-lever
-description: "Apply to any non-trivial work, such as edits, migrations, analyses and checks: build the tool that does it or proves it, such as a codemod, script, generator or a skill your subagents follow, so a reviewer can rerun it. Before pasting a shell loop, snippet or check again, or deferring, dropping or shrinking work that's slow or risky by hand, find a repo tool or build one."
+description: "Apply to any non-trivial work, such as edits, migrations, analyses and checks: build the script, codemod or generator that does it or proves it, so a reviewer can rerun it. Apply before pasting a shell loop, snippet or check again, and before deferring, dropping or shrinking work that's slow or risky by hand."
 disable-model-invocation: true
 ---
 

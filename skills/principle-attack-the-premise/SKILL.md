@@ -1,6 +1,6 @@
 ---
 name: principle-attack-the-premise
-description: "Apply when two or more fixes that share one premise have failed the same gate, when a third review round on one change again says not ready with one more case of the same kind, and before a third compensating move against one condition, such as a third raised limit, timeout or retry, or a third redesign after the same outcome. Write the premise down and test it directly before you write another fix that assumes it."
+description: "Apply when two or more fixes that share one premise have failed the same gate, when a third review round finds one more case of the same kind, and before a third compensating move against one condition, such as a raised limit, timeout or retry, or a redesign. Write the premise down and test it before you write another fix that assumes it."
 disable-model-invocation: true
 ---
 

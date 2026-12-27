@@ -1,6 +1,6 @@
 ---
 name: principle-exhaust-the-design-space
-description: "Apply when choosing a UI form or comparing tools, before you recommend one option for an architectural choice with no precedent in the codebase, such as a library, a test strategy or the order of a migration's steps, or recommend keeping the current stack or design when asked 'why are we not using X?', when facing a novel UI interaction, and when the user objects to a visual form such as a table, a mark or a color. Build 2-3 competing prototypes and compare side by side before committing."
+description: "Apply when choosing a UI form or comparing tools, before you recommend an option for an architectural choice with no precedent, such as a library, a test strategy or a migration's order, or keeping the current one when asked 'why are we not using X?', and when the user objects to a visual form such as a table or a color. Build 2-3 prototypes and compare before committing."
 disable-model-invocation: true
 ---
 
