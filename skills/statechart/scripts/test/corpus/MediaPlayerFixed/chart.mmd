@@ -23,8 +23,8 @@ stateDiagram-v2
       s6: Loud
       [*] --> s4
       s4 --> s5: a call comes in or you press mute
-      s5 --> s4: the call ends or you press mute
       s4 --> s6: you turn it up [unless Stopped]
+      s5 --> s4: the call ends or you press mute
       s6 --> s4: you press stop or the track ends or you turn it down
       s6 --> s5: a call comes in or you press mute
     }

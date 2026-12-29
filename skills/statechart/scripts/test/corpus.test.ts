@@ -10,6 +10,7 @@ import { check, PINNED_FLAGS } from "../run.ts";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const corpus = path.join(here, "corpus");
 const skip = !process.env.TLA2TOOLS;
+const skipBlood = !process.env.TLA_BLOOD;
 const read = (file: string) => fs.readFileSync(file, "utf8");
 
 for (const name of fs.readdirSync(corpus)) {
@@ -33,6 +34,7 @@ for (const name of fs.readdirSync(corpus)) {
         encoding: "utf8",
         env: {
           ...process.env,
+          TLA_BLOOD: "",
           JAVA: path.join(here, "java.ts"),
           STATECHART_JAVA: process.env.JAVA ?? "java",
           STATECHART_RECORD: tlc,
@@ -54,6 +56,51 @@ for (const name of fs.readdirSync(corpus)) {
     assert.equal(report, read(path.join(dir, "report.md")));
     assert.equal(read(path.join(out, "chart.mmd")), read(path.join(dir, "chart.mmd")));
   });
+}
+
+/** In these models a rule cannot be evaluated once another rule broke, so tla-blood gives no clear verdict on them. */
+const NEEDS_TLC = ["CounterGuard", "TypeGuard"];
+const statechart = (dir: string, name: string, env: NodeJS.ProcessEnv) => {
+  const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "statechart-corpus-")), "out");
+  const view = path.join(dir, "view.mjs");
+  const r = spawnSync(
+    process.execPath,
+    [
+      path.join(here, "../statechart.ts"),
+      path.join(dir, `${name}.tla`),
+      ...(fs.existsSync(view) ? ["--view", view] : []),
+      "--out",
+      out,
+    ],
+    { encoding: "utf8", env: { ...process.env, ...env } },
+  );
+  return { ...r, out };
+};
+
+for (const name of fs.readdirSync(corpus)) {
+  const dir = path.join(corpus, name);
+  test(
+    `${name} gives the committed chart and report when tla-blood runs`,
+    { skip: skipBlood },
+    () => {
+      const alone = statechart(dir, name, { TLA2TOOLS: "missing.jar" });
+      if (NEEDS_TLC.includes(name)) {
+        assert.equal(alone.status, 2, "without TLC there is no answer");
+        assert.ok(!fs.existsSync(alone.out), "without an answer there is no report");
+        if (skip) return;
+      }
+      const r = NEEDS_TLC.includes(name) ? statechart(dir, name, {}) : alone;
+      assert.equal(r.stderr, "");
+      const first = path.join(dir, "verdict-1.exit");
+      assert.equal(r.status, fs.existsSync(first) ? 1 : 0);
+      assert.equal(read(path.join(r.out, "report.md")), read(path.join(dir, "report.md")));
+      assert.equal(read(path.join(r.out, "chart.mmd")), read(path.join(dir, "chart.mmd")));
+      assert.equal(
+        read(path.join(r.out, "tlc.out")).startsWith("tla-blood "),
+        !NEEDS_TLC.includes(name),
+      );
+    },
+  );
 }
 
 test("a spec in a folder whose name is not ASCII checks under the POSIX locale", { skip }, () => {
@@ -344,6 +391,7 @@ for (const [width, height, config, status, drawn, chart, header] of [
           encoding: "utf8",
           env: {
             ...process.env,
+            TLA_BLOOD: "",
             JAVA: path.join(here, "java.ts"),
             STATECHART_JAVA: process.env.JAVA ?? "java",
             STATECHART_RECORD: tlc,

@@ -485,6 +485,13 @@ export const valuesOf = (vars: Vars, names: string[]) => {
   return values;
 };
 
+/** Each checker prints variables in an order of its own, so the chart takes the order of the spec. */
+export const inOrder = (vars: Vars, names: string[]): Vars => {
+  const pairs: [string, Value][] = [];
+  for (const n of names) if (Object.hasOwn(vars, n)) pairs.push([n, vars[n]]);
+  return Object.fromEntries(pairs);
+};
+
 export const findTrace = <Id>(
   counterexample: TraceState[],
   names: string[],

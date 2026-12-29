@@ -51,6 +51,7 @@ function run(
       env: {
         ...process.env,
         JAVA: java,
+        TLA_BLOOD: "",
         TLA2TOOLS: "tla2tools.jar",
         STATECHART_REPLAY: dir,
         STATECHART_LOG: log,
@@ -270,6 +271,7 @@ function startCommand(
       env: {
         ...process.env,
         JAVA: java,
+        TLA_BLOOD: "",
         TLA2TOOLS: "tla2tools.jar",
         STATECHART_REPLAY: dir,
         TMPDIR: tmpdir,

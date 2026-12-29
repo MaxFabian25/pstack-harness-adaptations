@@ -5,13 +5,13 @@ stateDiagram-v2
   }
   class lg0 breaks
   class lg1 bugPath
-  s0: jumps=0 x=0
-  s1: jumps=0 x=1
-  s2: jumps=1 x=3
-  s3: jumps=0 x=2
-  s4: jumps=0 x=3
-  s5: jumps=0 x=4
-  s6: jumps=0 x=5
+  s0: x=0 jumps=0
+  s1: x=1 jumps=0
+  s2: x=3 jumps=1
+  s3: x=2 jumps=0
+  s4: x=3 jumps=0
+  s5: x=4 jumps=0
+  s6: x=5 jumps=0
   [*] --> s0
   s0 --> s1: Step
   s0 --> s2: Jump
