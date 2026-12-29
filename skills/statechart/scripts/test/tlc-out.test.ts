@@ -48,6 +48,7 @@ if (!process.env.TLA2TOOLS) {
         {
           env: {
             ...process.env,
+            TLA_BLOOD: "",
             JAVA: path.join(here, "java.ts"),
             STATECHART_JAVA: process.env.JAVA ?? "java",
             STATECHART_RECORD: tool,
@@ -79,8 +80,7 @@ if (!process.env.TLA2TOOLS) {
       for (const run of runs)
         if (run.startsWith("verdict-")) verdicts.add(steady(`${read(path.join(twin, run))}\n`));
       for (const f of fs.readdirSync(out))
-        if (/^tlc-\w+\.out$/.test(f))
-          assert.ok(verdicts.has(steady(read(path.join(out, f)))), f);
+        if (/^tlc-\w+\.out$/.test(f)) assert.ok(verdicts.has(steady(read(path.join(out, f)))), f);
     });
   });
 }

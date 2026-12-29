@@ -52,14 +52,20 @@ function parseXml(xml: string) {
 const child = (node: XmlNode | undefined, tag: string) => node?.children.find((c) => c.tag === tag);
 const textOf = (node: XmlNode | undefined, tag: string) => child(node, tag)?.text ?? "";
 
-export type Sany = {
+/** `levels` holds 0 for a constant definition, 1 for one about a state, 2 for a step and 3 for time. */
+export type Outline = {
   variables: string[];
-  definitions: Map<string, XmlNode>;
+  levels: Map<string, number>;
 };
+
+export function readOutline(json: string): Outline {
+  const read: { variables: string[]; levels: { [name: string]: number } } = JSON.parse(json);
+  return { variables: read.variables, levels: new Map(Object.entries(read.levels)) };
+}
 
 const VARIABLE_KIND = "3";
 
-export function readSany(xml: string): Sany {
+export function readSany(xml: string): Outline {
   const modules = child(parseXml(xml), "modules");
   const symbols = new Map<string, XmlNode>();
   for (const entry of child(modules, "context")?.children ?? [])
@@ -68,7 +74,7 @@ export function readSany(xml: string): Sany {
   let module: XmlNode | undefined;
   for (const node of symbols.values())
     if (node.tag === "ModuleNode" && textOf(node, "uniquename") === root) module = node;
-  const definitions = new Map<string, XmlNode>();
+  const levels = new Map<string, number>();
   const variables: { uid: number; name: string }[] = [];
   for (const ref of module?.children ?? []) {
     if (ref.tag !== "OpDeclNodeRef" && ref.tag !== "UserDefinedOpKindRef") continue;
@@ -76,17 +82,17 @@ export function readSany(xml: string): Sany {
     const node = symbols.get(uid);
     if (!node) continue;
     const name = textOf(node, "uniquename");
-    definitions.set(name, node);
+    levels.set(name, Number(textOf(node, "level")));
     if (node.tag === "OpDeclNode" && textOf(node, "kind") === VARIABLE_KIND)
       variables.push({ uid: Number(uid), name });
   }
   variables.sort((a, b) => a.uid - b.uid);
-  return { variables: variables.map((v) => v.name), definitions };
+  return { variables: variables.map((v) => v.name), levels };
 }
 
 const STATE_LEVEL = 1;
 
-export function initialOnlyProperties({ definitions }: Sany, { written, properties }: Spec) {
+export function initialOnlyProperties({ levels }: Outline, { written, properties }: Spec) {
   const replaced = new Map<string, string>();
   for (const s of written)
     if (s.key === "CONSTANT")
@@ -95,8 +101,9 @@ export function initialOnlyProperties({ definitions }: Sany, { written, properti
           replaced.set(s.tokens[i - 1], s.tokens[i + 1]);
   const names = new Set<string>();
   for (const name of properties) {
-    const definition = definitions.get(replaced.get(name) ?? name);
-    if (definition && Number(textOf(definition, "level")) <= STATE_LEVEL) names.add(name);
+    const level = levels.get(replaced.get(name) ?? name);
+    if (level === undefined) throw new Error(`The outline of the spec has no level for ${name}.`);
+    if (level <= STATE_LEVEL) names.add(name);
   }
   return names;
 }

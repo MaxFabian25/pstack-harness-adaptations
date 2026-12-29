@@ -11,7 +11,14 @@ import { readConfig } from "./frontends/config.ts";
 import { parseDot, splitLines } from "./frontends/dot.ts";
 import { readCounterexample, readMarks } from "./frontends/marks.ts";
 import { readMessages } from "./frontends/messages.ts";
-import { initialOnlyProperties, readChecks, readSany } from "./frontends/spec.ts";
+import {
+  type Checks,
+  initialOnlyProperties,
+  type Outline,
+  readChecks,
+  readOutline,
+  readSany,
+} from "./frontends/spec.ts";
 import { readTrace } from "./frontends/trace.ts";
 import { type Break, readVerdict } from "./frontends/verdict.ts";
 import {
@@ -20,6 +27,7 @@ import {
   type CheckResult,
   type ConfigSection,
   hasSection,
+  inOrder,
   type Lasso,
   LEVEL,
   type Mark,
@@ -35,6 +43,7 @@ import {
   type Stop,
   stateRules,
   type Trace,
+  type Vars,
   type Verdict,
 } from "./ir.ts";
 import { addPast, deadEnds, finder, lasso, mark } from "./passes/annotate.ts";
@@ -183,6 +192,8 @@ const runToFiles = (
     });
   });
 
+class NoTlc extends Error {}
+
 async function findTlc(cwd: string) {
   const { TLA2TOOLS, JAVA } = process.env;
   if (TLA2TOOLS) return { jar: TLA2TOOLS, java: JAVA || "java" };
@@ -194,7 +205,7 @@ async function findTlc(cwd: string) {
   if (found.some((r) => r.status !== 0)) {
     const r = await mise("install", JAVA_TOOL, TLC_TOOL);
     if (r.status !== 0)
-      throw new Error(
+      throw new NoTlc(
         `Cannot find TLC: mise install failed: ${r.error?.message ?? r.stderr.trim()}\nOr set TLA2TOOLS to the path of tla2tools.jar, and JAVA to a java binary (Java 11 or later).`,
       );
     found = await where();
@@ -271,47 +282,46 @@ function* only(marks: Iterable<Mark>, rules: Set<string>) {
   }
 }
 
-export async function check(specFile: string, configFile: string): Promise<CheckResult> {
-  const cfg = readConfig({ file: configFile, text: fs.readFileSync(configFile, "utf8") });
-  const checks = readChecks({ configFile, config: cfg });
-  const folder = path.dirname(path.resolve(specFile));
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "statechart-"));
-  try {
-    const tlc = await findTlc(dir);
-    const config = (name: string, sections: ConfigSection[], extra: string[]) => {
-      fs.writeFileSync(path.join(dir, `${name}.cfg`), configText(sections, extra));
-      return [`-metadir`, path.join(dir, `meta-${name}`), "-config", path.join(dir, `${name}.cfg`)];
-    };
-    const runJava = (name: string, main: string, args: string[], jvm: string[] = []) => {
-      const tmp = path.join(dir, `tmp-${name}`);
-      fs.mkdirSync(tmp);
-      return runToFiles(
-        tlc.java,
-        [
-          `-Djava.io.tmpdir=${tmp}`,
-          `-DTLA-Library=${folder}`,
-          "-Dstdout.encoding=UTF-8",
-          "-Dstderr.encoding=UTF-8",
-          ...jvm,
-          "-cp",
-          tlc.jar,
-          main,
-          ...args,
-        ],
-        {
-          cwd: dir,
-          out: path.join(dir, name),
-          env: process.platform === "darwin" ? process.env : { ...process.env, LC_ALL: "C.UTF-8" },
-        },
-      );
-    };
-    const xml = await runJava(
-      "sany",
-      "tla2sany.xml.XMLExporter",
-      ["-o", "-I", folder, path.resolve(specFile)],
-      ["-XX:TieredStopAtLevel=1"],
+type Run = { name: string; module: string; deadlock: boolean; dump?: boolean };
+type Checker = { outline: () => Promise<Outline>; run: (run: Run) => Promise<FileResult> };
+type Place = { specFile: string; dir: string };
+
+const specFolder = (specFile: string) => path.dirname(path.resolve(specFile));
+
+async function tlcChecker({ specFile, dir }: Place): Promise<Checker> {
+  const tlc = await findTlc(dir);
+  const runJava = (name: string, main: string, args: string[], jvm: string[] = []) => {
+    const tmp = path.join(dir, `tmp-${name}`);
+    fs.mkdirSync(tmp);
+    return runToFiles(
+      tlc.java,
+      [
+        `-Djava.io.tmpdir=${tmp}`,
+        `-DTLA-Library=${specFolder(specFile)}`,
+        "-Dstdout.encoding=UTF-8",
+        "-Dstderr.encoding=UTF-8",
+        ...jvm,
+        "-cp",
+        tlc.jar,
+        main,
+        ...args,
+      ],
+      {
+        cwd: dir,
+        out: path.join(dir, name),
+        env: process.platform === "darwin" ? process.env : { ...process.env, LC_ALL: "C.UTF-8" },
+      },
     );
-    if (xml.status !== 0) {
+  };
+  return {
+    outline: async () => {
+      const xml = await runJava(
+        "sany",
+        "tla2sany.xml.XMLExporter",
+        ["-o", "-I", specFolder(specFile), path.resolve(specFile)],
+        ["-XX:TieredStopAtLevel=1"],
+      );
+      if (xml.status === 0) return readSany(fs.readFileSync(xml.stdout, "utf8"));
       const errors = xml.error
         ? undefined
         : sanyErrors(
@@ -325,10 +335,98 @@ export async function check(specFile: string, configFile: string): Promise<Check
       throw new Error(
         `SANY could not read ${specFile} (exit ${xml.status}):\n${errors ?? tail(xml)}`,
       );
-    }
-    const sany = readSany(fs.readFileSync(xml.stdout, "utf8"));
+    },
+    run: ({ name, module, deadlock, dump }) =>
+      runJava(name, "tlc2.TLC", [
+        "-tool",
+        ...PINNED_FLAGS,
+        ...(deadlock ? [] : ["-deadlock"]),
+        "-metadir",
+        path.join(dir, `meta-${name}`),
+        "-config",
+        path.join(dir, `${name}.cfg`),
+        ...(dump ? ["-dump", "dot,actionlabels", path.join(dir, "graph")] : []),
+        module,
+      ]),
+  };
+}
+
+const bloodChecker = (program: string, { specFile, dir }: Place): Checker => {
+  const runBlood = async (name: string, args: string[]) => {
+    const r = await runToFiles(program, [...args, "--library", specFolder(specFile)], {
+      cwd: dir,
+      out: path.join(dir, name),
+      env: process.env,
+    });
+    if (exitClass(r.status) === 2)
+      throw new Error(`tla-blood could not check ${specFile} (exit ${r.status}):\n${tail(r)}`);
+    return r;
+  };
+  return {
+    outline: async () => {
+      const r = await runBlood("outline", ["outline", path.resolve(specFile)]);
+      return readOutline(fs.readFileSync(r.stdout, "utf8"));
+    },
+    run: ({ name, module, deadlock, dump }) =>
+      runBlood(name, [
+        fs.existsSync(path.join(dir, `${module}.tla`))
+          ? path.join(dir, `${module}.tla`)
+          : path.resolve(specFile),
+        "--tool",
+        ...(deadlock ? [] : ["--no-deadlock"]),
+        "--config",
+        path.join(dir, `${name}.cfg`),
+        ...(dump ? ["--dump", path.join(dir, "graph.dot")] : []),
+      ]),
+  };
+};
+
+/** Java checks alone when only TLA2TOOLS is set. */
+const bloodProgram = () =>
+  process.env.TLA_BLOOD || (process.env.TLA2TOOLS ? undefined : "tla-blood");
+
+export async function check(specFile: string, configFile: string): Promise<CheckResult> {
+  const cfg = readConfig({ file: configFile, text: fs.readFileSync(configFile, "utf8") });
+  const checks = readChecks({ configFile, config: cfg });
+  const program = bloodProgram();
+  const withTlc = () => checkWith(tlcChecker, specFile, checks);
+  if (!program) return withTlc();
+  // An answer that is not a clear verdict never counts, so TLC then checks the whole model again.
+  let unclear: string;
+  try {
+    return await checkWith(async (place) => bloodChecker(program, place), specFile, checks);
+  } catch (error) {
+    unclear = messageOf(error);
+  }
+  try {
+    return await withTlc();
+  } catch (error) {
+    if (!(error instanceof NoTlc)) throw error;
+    throw new Error(`${unclear}\n${error.message}`);
+  }
+}
+
+async function checkWith(
+  checkerFor: (place: Place) => Promise<Checker>,
+  specFile: string,
+  checks: Checks,
+): Promise<CheckResult> {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "statechart-"));
+  try {
+    const checker = await checkerFor({ specFile, dir });
+    const config = (name: string, sections: ConfigSection[], extra: string[]) =>
+      fs.writeFileSync(path.join(dir, `${name}.cfg`), configText(sections, extra));
+    const outline = await checker.outline();
     const module = path.basename(specFile, ".tla");
-    const spec = { module, variables: sany.variables, ...checks };
+    const spec = { module, variables: outline.variables, ...checks };
+    const ordered = <S extends { vars: Vars | undefined }>(states: Iterable<S>) => {
+      for (const s of states) if (s.vars) s.vars = inOrder(s.vars, spec.variables);
+    };
+    const counterexampleOf = (messages: Iterable<Part>) => {
+      const trace = readCounterexample(messages);
+      ordered(trace);
+      return trace;
+    };
     const rules = stateRules(spec);
     const all = [...rules];
     for (const name of spec.properties) all.push({ kind: "property", name });
@@ -355,13 +453,12 @@ export async function check(specFile: string, configFile: string): Promise<Check
         if (properties.length) extra.push(`PROPERTY ${properties.join(" ")}`);
         const bounded = first !== undefined && !states.complete;
         if (bounded) extra.push("CONSTRAINT ChartBound");
-        const r = await runJava(name, "tlc2.TLC", [
-          "-tool",
-          ...PINNED_FLAGS,
-          ...(names(group, "deadlock").length ? [] : ["-deadlock"]),
-          ...config(name, spec.written, extra),
-          bounded ? "ChartBound" : spec.module,
-        ]);
+        config(name, spec.written, extra);
+        const r = await checker.run({
+          name,
+          module: bounded ? "ChartBound" : spec.module,
+          deadlock: names(group, "deadlock").length > 0,
+        });
         first ??= r;
         const { broke, distinct, initial } = readVerdict(messagesOf(r.output));
         states.distinct = Math.max(states.distinct, distinct);
@@ -403,15 +500,17 @@ export async function check(specFile: string, configFile: string): Promise<Check
     const exit = exitClass(judged.first.status);
     const failed = (r: FileResult) =>
       new Error(`TLC could not check ${specFile} (exit ${r.status}):\n${stopOf(r).message}`);
-    const initialOnly = initialOnlyProperties(sany, spec);
+    const initialOnly = initialOnlyProperties(outline, spec);
     const propertiesWith = (bugOf: (trace: Trace) => Lasso | undefined) => {
       const properties: Property[] = [];
       for (const rule of all) {
         if (rule.kind !== "property") continue;
         const v = must(verdicts, ruleKey(rule));
+        const trace = v.outcome === "broken" && v.messages ? readTrace(v.messages) : undefined;
+        if (trace) ordered(trace.seq);
         properties.push({
           ...v,
-          bug: v.outcome === "broken" && v.messages ? bugOf(readTrace(v.messages)) : undefined,
+          bug: trace && bugOf(trace),
           initialOnly: initialOnly.has(rule.name),
         });
       }
@@ -431,20 +530,18 @@ export async function check(specFile: string, configFile: string): Promise<Check
     if (judged.states.distinct <= CHART_STATES) {
       const tag = `chart-${randomBytes(16).toString("hex")}`;
       fs.writeFileSync(path.join(dir, "ChartRun.tla"), chartRun(spec, tag));
-      const drawn = await runJava("ChartRun", "tlc2.TLC", [
-        "-tool",
-        ...PINNED_FLAGS,
-        "-deadlock",
-        ...config("ChartRun", spec.written, ["INVARIANT ChartMark", "CONSTRAINT ChartBudget"]),
-        "-dump",
-        "dot,actionlabels",
-        path.join(dir, "graph"),
-        "ChartRun",
-      ]);
+      config("ChartRun", spec.written, ["INVARIANT ChartMark", "CONSTRAINT ChartBudget"]);
+      const drawn = await checker.run({
+        name: "ChartRun",
+        module: "ChartRun",
+        deadlock: false,
+        dump: true,
+      });
       const file = path.join(dir, "graph.dot");
       if (!fs.existsSync(file)) throw failed(drawn);
       if (readVerdict(messagesOf(drawn.output)).distinct <= CHART_STATES) {
         const graph = parseDot(fileLines(file));
+        ordered(graph.states.values());
         const find = finder(graph, spec.variables);
         const drawing = drawn.status === 0 ? undefined : { status: drawn.status };
         const broken = new Set<string>();
@@ -463,7 +560,7 @@ export async function check(specFile: string, configFile: string): Promise<Check
           )
             deadEnds(graph, rule);
           if (outcome !== "broken" || !messages) continue;
-          const counterexample = readCounterexample(messages);
+          const counterexample = counterexampleOf(messages);
           if (
             !drawing ||
             lasso(graph, { seq: counterexample, loop: undefined }, spec.variables, find)
@@ -484,8 +581,7 @@ export async function check(specFile: string, configFile: string): Promise<Check
     const paths: Bug[] = [];
     for (const rule of rules) {
       const { outcome, messages } = must(verdicts, ruleKey(rule));
-      if (outcome === "broken" && messages)
-        paths.push(drawn.bug(rule, readCounterexample(messages)));
+      if (outcome === "broken" && messages) paths.push(drawn.bug(rule, counterexampleOf(messages)));
     }
     return {
       ...common,
