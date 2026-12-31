@@ -16,7 +16,7 @@ A "spawn" or "Task call" in any skill means the harness's subagent tool.
 | Comment cleanup agent | `subagent_type: "pstack:comment-sicko"` | `agent_type: "comment-sicko"` |
 | Read-only agent that locates code or gathers facts | `subagent_type: "Explore"` (no edit tools, but keeps `Bash`) | `agent_type: "explorer"`, and put "Do not edit files." in the prompt |
 | Read-only agent that reviews, judges, explains, or needs MCP | `general-purpose`, and put "Do not edit files." in the prompt | omit `agent_type` (built-in `default`), and put "Do not edit files." in the prompt |
-| Background | `run_in_background: true`, then wait for the agent's notification. In a T3 Code session, T3's own rule governs instead: a native `Agent` runs with `run_in_background: false`, and a background agent goes through `delegate_task`. | always asynchronous; collect with `wait_agent` |
+| Background | `run_in_background: true`, then wait for the agent's notification. In a T3 Code session, T3's own rule governs instead. | always asynchronous; collect with `wait_agent` |
 | Fresh context | default for a new `Agent` call | `fork_turns: "none"` |
 | Resume an agent | `SendMessage` to its id | `followup_task` to its id |
 
@@ -28,7 +28,7 @@ A skill parameter named `readonly: true` means a read-only row. Pick the row by 
 
 Ask a Claude Code subagent for its report as its final message, and save the file yourself, because Claude Code can refuse a subagent's write of a report file. A T3 or cross-harness delegate can write its own.
 
-Use the active host's delegation rules and limits. A T3 child's brief must explicitly authorize nested work.
+Use the active host's delegation rules and limits.
 
 Both harnesses cap concurrent agents. Claude Code allows 20 background agents by default. Codex caps the open agent threads in a session and refuses the next spawn with `agent thread limit reached`. Run a larger fan-out in waves, spawning the next agent as an earlier one finishes.
 
@@ -151,7 +151,7 @@ A Cursor cloud agent is a worker in its own VM on its own branch. The equivalent
 | Liveness of running workers | the `ListAgents` tool for background agents, or `claude.ai/code` for remote sessions | `list_agents`, and `codex cloud list` for cloud tasks |
 | A cloud agent's URL to resume from | a `claude.ai/code` session link | a Codex Cloud task id or link |
 
-In a T3 Code session, give a writer its own checkout with `delegate_task` and `isolation: "worktree"`, which prepares a checkout from the parent commit. Commit first, because uncommitted edits stay out of it. A checkout made in the shell for a child breaks T3's rules. Read the evidence in the child's message before you accept its branch.
+In a T3 Code session, T3's own rule says how a writer gets its own checkout. Commit first, because uncommitted edits stay out of it. Read the evidence in the child's message before you accept its branch.
 
 Local background agents end when the session ends. Cloud and remote work survives it. Plan resumes around that.
 
