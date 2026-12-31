@@ -225,7 +225,7 @@ help:              /poteto-help which skill should i use to review this branch?
 
 ## the `poteto-agent` and Comment Sicko subagents
 
-[`/poteto-mode`](./skills/poteto-mode/SKILL.md) runs in the chat that receives it. that chat owns the playbook, the todo list, and every subagent spawn.
+[`/poteto-mode`](./skills/poteto-mode/SKILL.md) runs in the chat that receives it. that chat owns the playbook and the todo list.
 
 pstack also ships [`poteto-agent`](./agents/poteto-agent.md) as the wrapper for delegates spawned during a run (claude code `subagent_type: "pstack:poteto-agent"`, codex `agent_type: "poteto-agent"`). it reads `poteto-mode` in full, including its inline principles index, before doing any work. substituting the general-purpose agent skips that read and drifts. do not spawn `poteto-agent` to run the playbook itself.
 
