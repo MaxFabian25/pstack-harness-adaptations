@@ -28,9 +28,7 @@ A skill parameter named `readonly: true` means a read-only row. Pick the row by 
 
 Ask a Claude Code subagent for its report as its final message, and save the file yourself, because Claude Code can refuse a subagent's write of a report file. A T3 or cross-harness delegate can write its own.
 
-Use the active host's delegation rules and limits.
-
-Both harnesses cap concurrent agents. Claude Code allows 20 background agents by default. Codex caps the open agent threads in a session and refuses the next spawn with `agent thread limit reached`. Run a larger fan-out in waves, spawning the next agent as an earlier one finishes.
+Both harnesses cap concurrent agents. Claude Code allows 20 background agents by default. Codex caps the open agent threads in a session and refuses the next spawn with `agent thread limit reached`. Outside T3 Code, run a larger fan-out in waves, spawning the next agent as an earlier one finishes. If the cap refuses a spawn while none of your own agents runs, close your finished agents and try again. If it is still refused, do that piece yourself, except a review or verdict that needs another agent. Report that one as missing.
 
 ## Models
 
@@ -147,7 +145,7 @@ A Cursor cloud agent is a worker in its own VM on its own branch. The equivalent
 | Isolated writer on its own branch | `Agent` with `isolation: "worktree"` and `run_in_background: true` | `git worktree add -b <branch> <path> <base>`, then `spawn_agent` told to work only in `<path>` |
 | Start from a non-default base branch | the brief's first step checks out `origin/<base>` (in a worktree agent) | `<base>` as the start point in `git worktree add`, or `--branch <base>` for `codex cloud exec` |
 | Remote cloud worker | `Agent` with `isolation: "remote"` when the tool offers it and the account has a cloud environment. Where the only environments are Remote Control bridges, a remote agent runs on this same machine in the same directory, so it isolates nothing. Probe with `pwd` and `uname -n` first, and use the worktree row for any writer. | `codex cloud exec --env <env-id> --branch <base> "<brief>"`, then `codex cloud status`, `diff`, `apply`. Needs a configured Codex Cloud environment. Otherwise the worktree row. |
-| Project worker (an agent that a Cursor Project's coordinator starts, often in the cloud) | the remote cloud worker row where it isolates, else the isolated writer row. In a T3 Code session, `delegate_task` with `isolation: "worktree"`. | the remote cloud worker row where configured, else the isolated writer row. In a T3 Code session, the same `delegate_task` route. |
+| Project worker (an agent that a Cursor Project's coordinator starts, often in the cloud) | the remote cloud worker row where it isolates, else the isolated writer row. | the remote cloud worker row where configured, else the isolated writer row. |
 | Liveness of running workers | the `ListAgents` tool for background agents, or `claude.ai/code` for remote sessions | `list_agents`, and `codex cloud list` for cloud tasks |
 | A cloud agent's URL to resume from | a `claude.ai/code` session link | a Codex Cloud task id or link |
 
@@ -216,7 +214,7 @@ Neither harness has Cursor's sticky custom modes. The standing-instruction line 
 | `/loop <interval>` | `/loop 1h <prompt>` | a heartbeat automation on the thread at that interval, or the blocking wait above |
 | Restart of a loop | a `/loop` ends with its session. Re-arm it after a restart. | a shell loop or wait ends with its turn. Re-arm it after a restart. |
 | Wait inside a T3 Code session | Follow the current T3 instructions and the relevant wait tool's description. The standalone loops above do not apply. | the same |
-| Wait on a pull request's checks and reviews | In T3 Code, the parent's persistent host watch, with one-shot readiness reads under the Babysit playbook. Outside T3 Code, the Babysit watcher under `/loop`. | In T3 Code, the same host route. Outside it, the blocking wait above. |
+| Wait on a pull request's checks and reviews | In T3 Code, the top-level thread's persistent host watch, with one-shot readiness reads under the Babysit playbook. Outside T3 Code, the Babysit watcher under `/loop`. | In T3 Code, the same host route. Outside it, the blocking wait above. |
 | Watch a process or log | the `Monitor` tool, or `Bash` with `run_in_background: true` | a backgrounded `exec_command`, then `write_stdin` with empty input and a long `yield_time_ms` on its session. For a log line, a shell loop with its own deadline that exits when the line appears. |
 | List available MCPs | the `mcp__<server>__*` tools in your tool list, including deferred ones found with `ToolSearch`. `claude mcp list` from the shell. | the MCP tools in your tool list. `codex mcp list` from the shell. |
 | Image generation | the `imagegen` skill when installed. Otherwise draw SVG or Mermaid and render it to a file. | `$imagegen` |
