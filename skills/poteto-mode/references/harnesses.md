@@ -28,7 +28,7 @@ A skill parameter named `readonly: true` means a read-only row. Pick the row by 
 
 Ask a Claude Code subagent for its report as its final message, and save the file yourself, because Claude Code can refuse a subagent's write of a report file. A T3 or cross-harness delegate can write its own.
 
-Both harnesses cap concurrent agents. Claude Code allows 20 background agents by default. Codex caps the open agent threads in a session and refuses the next spawn with `agent thread limit reached`. Outside T3 Code, run a larger fan-out in waves, spawning the next agent as an earlier one finishes. If a spawn is refused while none of your own agents runs, do that piece yourself.
+Both harnesses cap concurrent agents. Claude Code allows 20 background agents by default. Codex caps the open agent threads in a session and refuses the next spawn with `agent thread limit reached`. Outside T3 Code, run a larger fan-out in waves, spawning the next agent as an earlier one finishes. If the cap refuses a spawn while none of your own agents runs, close your finished agents and try again. If it is still refused, do that piece yourself, except a review or verdict that needs another agent. Report that one as missing.
 
 ## Models
 
