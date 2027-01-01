@@ -62,6 +62,7 @@ Read a principle's leaf skill in full before the decision it governs, not afterw
 - **Sequence Work into Verifiable Units** (**principle-sequence-verifiable-units**). Multi-step work (sweeps, migrations, runs of similar edits) and how you stack commits and PRs. Break work into small units that each end in a check, verify each before the next, and order delivery so the sequence proves itself.
 - **Test Behavior, Not Implementation.** Writing, changing, or keeping a test. Assert what the code's users can observe, so the test fails when that behavior breaks and keeps passing when only the internals change.
 - **Explain the Number.** Apply before you measure, and before you trust, report, or act on a number you measured (a speedup, a regression, a throughput, a latency, or an eval result), before you choose a cap or setting from measurements, and before you put a size or cost figure in an approval question. Find what limits it, and rule out that it measured something other than the work you think.
+- **Test the Limit.** You are about to say that something can't be done or that only the user can do it, or to build a way around a limit, or a page, an error or another agent says so. Find the place that enforces it and try the riskiest assumption in one small run. A missing approval or a guard is a rule, so keep to it.
 
 **Delegation**
 

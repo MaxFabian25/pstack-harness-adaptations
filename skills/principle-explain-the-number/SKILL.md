@@ -1,6 +1,6 @@
 ---
 name: principle-explain-the-number
-description: "Apply before you measure, price a workaround for a limit you hit, or trust, report or act on a measured number, such as a speedup, latency, eval result or a panel's score. Check counts from a dashboard, push banner or alert API before repeating them. Apply before choosing caps or settings from measurements or citing a size, saving or cost for approval. For search hits or classifier buckets, test all zeros with a known-positive query and inspect a sample from any residual bucket. At a limit, first read the installed tool's config schema or source. Find what limits the number, and rule out that it measured other work."
+description: "Apply before you measure, and before you trust, report or act on a measured number, such as a speedup, latency, eval result or a panel's score. Check counts from a dashboard, push banner or alert API before repeating them. Apply before choosing caps or settings from measurements or citing a size, saving or cost for approval. For search hits or classifier buckets, test all zeros with a known-positive query and inspect a sample from any residual bucket. Find what limits the number, and rule out that it measured other work."
 disable-model-invocation: true
 ---
 
@@ -10,7 +10,6 @@ disable-model-invocation: true
 - **Ask "why not double?"** Name the resource or code path that bounds the result, from a profile or counters taken during a run. A guess from reading the code is not a limiter.
 - **List what else the number could be measuring** (errors, skipped or cached work, code that never ran, an untuned side, noise, a piece too small to matter) and rule out each one with evidence. For a copied count, the usual suspects are duplicates across branches or manifests and entries the current code no longer has, so recount from the source.
 - **Test a zero, and open the residual.** A search hit count or a classifier's bucket totals that are all zero need a query known to hit, and a residual bucket needs a sample opened.
-- **Read the limit before you work around it.** For a limit you hit, read the tool's config schema or source at the installed version first, because a limit is a setting until those say otherwise.
 - **Keep the run count, the spread, and the limiter with the number.**
 - **Price time from the last comparable job.** A time or effort figure in a recommended option comes from the measured duration of the last comparable job, from its start to its push, with its review rounds and release queue included.
 
