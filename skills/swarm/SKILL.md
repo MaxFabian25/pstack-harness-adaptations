@@ -36,6 +36,8 @@ If a worker drops out, proceed with N-1 and note it.
 
 Read the terminal results. Drop a result that does not record the SHAs and method its brief names, and respawn that worker once. After a second miss, record a gap. A gap does not count as a pass. For coverage, every required slice needs a result. For a race, apply the selection rule declared up front. Use first pass, rank all, or best-of. Do not paste raw worker dumps.
 
+Before you report, open the source of each worker claim that the answer rests on, numbers included, and in a batch of a few rows from each worker. A worker's `PASS`, or a second worker who agrees, is not the source. Send a part back once when a claim in it is wrong.
+
 ## Phase D: Report
 
-Return one consolidated in-chat report with a result table, issue one-liners, gaps or dropouts, and the race rule when used.
+Return one consolidated in-chat report with a result table, issue one-liners, gaps or dropouts, and the race rule when used. Name each claim that you corrected or could not check.
