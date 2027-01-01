@@ -10,7 +10,7 @@ disable-model-invocation: true
 - **Ask "why not double?"** Name the resource or code path that bounds the result, from a profile or counters taken during a run. A guess from reading the code is not a limiter.
 - **List what else the number could be measuring** (errors, skipped or cached work, code that never ran, an untuned side, noise, a piece too small to matter) and rule out each one with evidence. For a copied count, the usual suspects are duplicates across branches or manifests and entries the current code no longer has, so recount from the source.
 - **Test a zero, and open the residual.** A search hit count or a classifier's bucket totals that are all zero need a query known to hit, and a residual bucket needs a sample opened.
-- **Keep the run count, the spread, and the limiter with the number.**
+- **Keep the run count, the spread, and the limiter with the number.** When you pass on a number from a source, keep the second cause, condition or price that the source names beside it.
 - **Price time from the last comparable job.** A time or effort figure in a recommended option comes from the measured duration of the last comparable job, from its start to its push, with its review rounds and release queue included.
 
 For a performance number, run the [benchmark-checklist](../benchmark-checklist/SKILL.md) skill. For an eval result, ask whether every run did the task, whether the gap holds across trials and models, and whether the scenario matters.
