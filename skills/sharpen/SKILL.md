@@ -12,8 +12,8 @@ I want a deeper version of this task, not a bigger one. Before rewriting it, do 
 2. Name the rawest material they would start from instead of what has already been digested for me. A person who can still be asked counts. Before you cut a step, name everything else that step does.
 3. Name the specific methods and tools they would use.
 4. Say what, other than you or me, would show the result is right. Any agent you spawn counts as you, so name a person, a source, or a run beyond that, and call agents agents when you report them.
-5. Look up what you can read, then ask me in one question for any missing people and logistics facts the plan rests on.
+5. Look up what you can read. Where a fact about people or dates is still missing, write the plan on your best assumption and name that assumption. Ask me only when another answer would change the plan and only I can know it, and first show me what the answer decides.
 
 Then rewrite my prompt to ask for exactly that. Mark any example or claim you did not check against raw material as "to check".
 
-Have the rewritten prompt ask the agent to prototype any choice an experiment can settle and recommend an option based on what it observed. Leave product or preference choices that no experiment can settle for me to make.
+Have the rewritten prompt ask the agent to prototype any choice an experiment can settle and recommend an option based on what it observed. Leave product or preference choices that no experiment can settle for me to make. Write in as decided what my files, rules or earlier messages already settle, such as the tools I use.
