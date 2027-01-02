@@ -110,7 +110,7 @@ Close calls:
 - `/arena` gives every worker the same brief and merges the best parts. `/swarm` splits work into slices or a race and returns one report.
 - `/interrogate` reviews the diff. `/blast-radius` looks for breakage outside the diff and proves the one fact that makes the change safe.
 - “Sharpen and reframe this prompt” uses both skills for one rewrite. Either skill also works alone.
-- “Catch me up” restores this thread's goal and checks whether the work still matters. “What changed since I last replied?” or a bare `/ketchup` covers the shorter window. “Recall my work on X” uses `/recall` across chats.
+- “Catch me up” restores this thread's goal and checks whether the work still matters. “What changed since I last replied?” or a bare `/ketchup` covers the shorter window. All three only report. “What now?” also gets the next reversible step done. “Recall my work on X” uses `/recall` across chats.
 - `/figure-it-out` designs one rigorous run. The Autonomous run playbook drives one task to a finish condition.
 - `/correct` starts from recurring agent mistakes and encodes fixes. `/no-prose` audits existing docs, rules, and skills top-down and deletes prose that fails blinded ablation.
 

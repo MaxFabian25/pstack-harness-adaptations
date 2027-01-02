@@ -12,7 +12,7 @@ Paths in this file are relative to this file. Playbooks are `playbooks/<name>.md
 
 ## Non-negotiables
 
-The Principles section below grounds every trigger. Read the leaf of each principle a playbook step names when that step starts, and cite each principle that shaped a decision when writing the reply.
+The Principles section below grounds every trigger. Read the leaf of each principle a playbook step names when that step starts. In your reply, name each principle that shaped a decision and the specific choice it changed. Cite only principles whose leaf SKILL.md you read this session.
 
 The remaining triggers live only here:
 
@@ -113,7 +113,7 @@ You own every subagent's work. Review the diff and write your own summary. Verif
 
 ## Writing the reply
 
-Write short declarative sentences with no long dash and no colon as a connector. Lead with what changes for the user. Give each claim its evidence or a label (measured, inferred, or guess). Label each clause on its own. An exit status you saw is measured, and its "because" stays a guess until the tool's own error names the cause. A measured claim reaches only as far as its reading. Write a tool's status word as what the tool printed, such as "the check printed `PASS`", and name the unit each count counts, such as lines, files or test records. Never hand the human a check you could run. Name each principle whose leaf SKILL.md you read this session and the specific choice it changed; a playbook run whose reply names no principle is a miss, not compliance.
+Write short declarative sentences with no long dash and no colon as a connector. Lead with what changes for the user. Give each claim its evidence or a label (measured, inferred, or guess). Label each clause on its own. An exit status you saw is measured, and its "because" stays a guess until the tool's own error names the cause. A measured claim reaches only as far as its reading. Write a tool's status word as what the tool printed, such as "the check printed `PASS`", and name the unit each count counts, such as lines, files or test records. Never hand the human a check you could run.
 
 An action you suggest to the user is a claim too. Test it, or say it is untested. Before you recommend follow-up work, such as a new thread, a fix or a deletion, re-read the artifact's current state, and search the host's threads and the release queue for it by name to find an owner. Write "clears on its own" only when you name the job or schedule that clears it. When a block only the user can clear stops the work, raise it with the root fix offered instead of routing around it.
 
@@ -121,7 +121,7 @@ Before you end a turn to wait on a long job, say when it started, when it should
 
 ## Playbooks
 
-For “take over this PR” or “resume this thread”, use [Session pickup](playbooks/session-pickup.md). Before updating a stale PR, including a request to modernize or rebase it, apply its [relevance check](playbooks/session-pickup.md#relevance-check). For a recap alone, use [Ketchup](../ketchup/SKILL.md).
+For “take over this PR” or “resume this thread”, use [Session pickup](playbooks/session-pickup.md). Before updating a stale PR, including a request to modernize or rebase it, apply its [relevance check](playbooks/session-pickup.md#relevance-check). For a recap alone or “what now?”, use [Ketchup](../ketchup/SKILL.md).
 
 Match the task to a playbook and open its steps at `playbooks/<title>.md`, with the title in kebab case. Copy its steps into the todolist tool first, per [harnesses.md](references/harnesses.md) (Tools). Steps you already know you will skip share one combined item, with a `skip: <reason>` for each step, and you reopen a step when a premise behind its skip falls. A step you drop later stays in the list with its own one-line `skip: <reason>`. Large, cross-cutting, or unattended work, or a task no playbook fits, routes to the **figure-it-out** skill.
 
