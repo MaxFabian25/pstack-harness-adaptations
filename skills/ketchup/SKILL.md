@@ -19,7 +19,7 @@ The request also decides what follows the recap:
 | “Catch me up”, “where were we?”, “what changed since I last replied?”, “unanswered calls”, a bare `/ketchup` or `/ketchup-video` | Nothing. The recap names the next step |
 | “Catch me up and finish it” | The requested work, under the usual permissions |
 
-**In the first row, when the recap shows reversible work that serves the goal, do it in this turn and report it as done.** Take only the next step, within this thread's own rules. Leave out work that the thread doesn't need, that goes beyond what the user asked for or that another agent has. Do a short step before you write the reply. When it takes more than a few minutes, show the user the recap first and go on in the same turn. Ask only about what the user's global instructions leave to the user.
+**In the first row, when the recap shows reversible work that serves the goal, do it in this turn and report it as done.** Take only the next step, within this thread's own rules. Leave out work that the thread doesn't need, that goes beyond what the user asked for or that another agent has. Do a short step before you write the reply. When it takes more than a few minutes, show the user the recap first and go on in the same turn. Do it also when nothing has changed: “say so and stop” below ends only the recap. Ask only about what the user's global instructions leave to the user.
 
 A "proceed" that answers no offer means: go on with the next open work of this thread. It approves nothing that needs a yes of its own, such as sending or paying. Each of those stays an action item.
 
